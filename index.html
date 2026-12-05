@@ -199,6 +199,23 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}footer 
  .top .wrap{flex-wrap:wrap;gap:6px 12px}.nav{order:3;flex-basis:100%;margin:0 -12px}.tools .hidem{display:none}.det .side{order:-1}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition-duration:1ms!important;scroll-behavior:auto!important}[data-enter]>*{animation:fade 300ms ease both}@keyframes fade{from{opacity:0}}}
 .index .arr .i{width:clamp(22px,2.4vw,32px);height:clamp(22px,2.4vw,32px)}
+.hero{position:relative;isolation:isolate;color:oklch(.99 0 0);min-height:clamp(540px,78vh,720px);display:grid;align-content:end}
+.hbg{position:absolute;inset:0;z-index:-1;overflow:hidden;background:oklch(.2 .02 262)}
+.hbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 800ms ease,transform 2400ms var(--out)}.hbg img.on{opacity:1;transform:scale(1)}
+.hbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,oklch(.14 .02 262/.15) 0%,oklch(.14 .02 262/.35) 45%,oklch(.14 .02 262/.8) 100%)}
+.hero h1{text-shadow:0 1px 24px oklch(0 0 0/.25)}.hero .lead{color:oklch(.93 .008 260)}
+.hero .seg{background:oklch(1 0 0/.14);backdrop-filter:blur(12px)}.hero .seg button{color:oklch(.96 0 0)}.hero .seg button.on{background:oklch(.99 0 0);color:oklch(.2 .02 262)}.hero .bar{border-color:transparent}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{position:relative;isolation:isolate;aspect-ratio:4/5;border-radius:16px;overflow:hidden;display:flex;align-items:end;justify-content:space-between;gap:12px;padding:20px;color:oklch(.99 0 0);text-decoration:none;background:var(--sf)}
+.tile img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform 600ms var(--out)}
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 45%,oklch(.14 .02 262/.78))}
+.tile b{display:block;font:600 clamp(20px,2vw,26px)/1.1 var(--fd);letter-spacing:-.025em}.tile small{font:500 13px var(--fb);opacity:.85;font-variant-numeric:tabular-nums}
+.tile .arr{transition:transform 250ms var(--out)}
+@media(hover:hover) and (pointer:fine){.tile:hover img{transform:scale(1.04)}.tile:hover .arr{transform:translateX(4px)}}
+.rail+.rail{margin-top:clamp(48px,6vw,72px)}
+.car{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 72px)/4);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.car::-webkit-scrollbar{display:none}.car>.card{scroll-snap-align:start}
+@media(max-width:960px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.car{grid-auto-columns:calc((100% - 24px)/2)}}
+@media(max-width:600px){.car{grid-auto-columns:78%}.gbtn{display:none}.tile{aspect-ratio:1}}
 [hidden]{display:none!important}
 .warn{display:block;background:var(--sf);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink)}
 </style>
@@ -326,16 +343,19 @@ const POP=[['Depas en Miraflores',{cat:'inmueble',op:'venta',tipo:'depa',dep:'Li
 const CITIES=[['Lima','Lima'],['Arequipa','Arequipa'],['Trujillo','La Libertad'],['Chiclayo','Lambayeque'],['Piura','Piura'],['Cusco','Cusco'],['Ica','Ica'],['Huancayo','Junín']];
 const FAQ=[['¿Cuánto cuesta publicar?','Nada. Publicar, editar y marcar como vendido es gratis, y Solara no cobra comisión por la venta.'],['¿Cuántas fotos puedo subir?','Hasta 10 por anuncio. La primera es la portada. Las reducimos al subirlas para que carguen rápido también con datos móviles.'],['¿Cómo contacto al vendedor?','Con el botón de WhatsApp de cada anuncio, que abre una conversación con un mensaje listo. También puedes ver su teléfono.'],['¿Puedo ocultar mi dirección exacta?','Sí. Al publicar eliges si los compradores ven el punto exacto o solo el distrito.'],['¿Qué pasa cuando vendo?','Desde Mi panel marcas el anuncio como vendido o alquilado y guardas el precio final. Deja de mostrarse en las búsquedas.'],['¿Cómo reporto un anuncio sospechoso?','En la ficha del anuncio toca «Reportar este anuncio» y elige el motivo. Lo revisamos y, si incumple las reglas, lo retiramos.']];
 const DRAFT='<p class="warn draft">Borrador: revisa este texto con un abogado y completa los datos de la empresa (razón social, RUC y domicilio) antes de lanzar el sitio.</p>';
+const HERO=[['a','auto-suv-1'],['v','casa-fachada-2'],['r','depa-sala-2'],['t','terreno-playa-1']];
+const rail=(t,ls,cat)=>{const id='r'+rid().slice(0,5);return `<div class="rail"><div class="rhead"><h2 style="margin:0">${t}</h2><div class="inline" style="gap:6px"><button class="btn sm gbtn" data-act="car" data-c="${id}" data-d="-1" aria-label="Anteriores">${ic('l')}</button><button class="btn sm gbtn" data-act="car" data-c="${id}" data-d="1" aria-label="Siguientes">${ic('r')}</button><a class="btn sm" href="#buscar" data-act="nav" data-cat="${cat}">Ver todos${ic('arrow')}</a></div></div><div class="car" id="${id}">${ls.map(card).join('')}</div></div>`};
 const page=(t,b)=>`<section class="band"><div class="wrap doc"><h1>${t}</h1>${b}</div></section>`;
 
 /* ---------- vistas ---------- */
 const V={};
 V.inicio=()=>{const f=S.f,cnt=(cat,op)=>visible().filter(l=>l.cat===cat&&(!op||l.op===op)).length;const tab=f.cat==='auto'?'a':f.cat==='terreno'?'t':f.op==='alquiler'?'r':f.cat==='inmueble'?'v':'a';
- return `<section class="band hero"><div class="wrap" data-enter><h1 style="--i:0">Autos, casas, depas y terrenos de todo el Perú</h1><p class="lead" style="--i:1">Filtra por lo que de verdad importa, compara lado a lado y habla directo con el dueño por WhatsApp. Publicar es gratis.</p>
+ return `<section class="band hero"><div class="hbg" aria-hidden="true">${HERO.map(([k,s])=>`<img src="img/${s}.jpg" alt="" data-k="${k}" class="${k===tab?'on':''}">`).join('')}</div><div class="wrap" data-enter><h1 style="--i:0">Autos, casas, depas y terrenos de todo el Perú</h1><p class="lead" style="--i:1">Filtra por lo que de verdad importa, compara lado a lado y habla directo con el dueño por WhatsApp. Publicar es gratis.</p>
  <form class="search" data-form="hero" style="--i:2"><div class="seg" role="tablist">${[['a','Autos'],['v','Comprar inmueble'],['r','Alquilar'],['t','Terrenos']].map(([k,n])=>`<button type="button" role="tab" data-act="htab" data-k="${k}" class="${k===tab?'on':''}" aria-selected="${k===tab}">${n}</button>`).join('')}</div>
  <div class="bar"><label>Qué buscas<input name="q" placeholder="${tab==='a'?'Marca o modelo, ej. RAV4':'Tipo o zona, ej. depa con terraza'}" value="${esc(f.q||'')}"></label><label>Dónde<select name="dep">${opts(Object.keys(LOC),f.dep,'Todo el Perú')}</select></label><label>Precio máximo (US$)<input name="pmax" type="number" inputmode="numeric" placeholder="Sin límite"></label><button class="btn acc">${ic('search')}Buscar</button></div></form>
- <nav class="index" aria-label="Categorías" style="--i:3">${[['auto','','Autos'],['inmueble','venta','Inmuebles en venta'],['inmueble','alquiler','Alquileres'],['terreno','','Terrenos']].map(([c,o,n])=>`<a href="#buscar" data-act="nav" data-cat="${c}" data-op="${o}"><span>${n} <sup>${cnt(c,o)}</sup></span><span class="arr">${ic('arrow')}</span></a>`).join('')}</nav></div></section>
- <section class="band" style="padding-top:clamp(16px,3vw,40px)"><div class="wrap"><div class="rhead"><h2 style="margin:0">Recién publicados</h2><a class="btn sm" href="#buscar" data-act="nav" data-cat="">Ver todos${ic('arrow')}</a></div>${grid(visible().sort(SORT.rec).slice(0,8))}</div></section>
+ </div></section>
+ <section class="band" style="padding-bottom:0"><div class="wrap"><h2>Explora por tipo</h2><nav class="tiles" aria-label="Categorías">${[['auto','','Autos','auto-pickup-1'],['inmueble','venta','Inmuebles en venta','casa-fachada-1'],['inmueble','alquiler','Alquileres','depa-sala-1'],['terreno','','Terrenos','terreno-campo-1']].map(([c,o,n,s])=>`<a class="tile" href="#buscar" data-act="nav" data-cat="${c}" data-op="${o}"><img src="img/${s}.jpg" alt="" loading="lazy"><span><b>${n}</b><small>${cnt(c,o)} anuncios</small></span><span class="arr">${ic('arrow')}</span></a>`).join('')}</nav></div></section>
+ <section class="band" style="padding-top:clamp(16px,3vw,40px)"><div class="wrap">${rail('Recién publicados',visible().sort(SORT.rec).slice(0,10),'')}${rail('Autos',visible().filter(l=>l.cat==='auto').sort(SORT.rec),'auto')}${rail('Casas y departamentos',visible().filter(l=>l.cat==='inmueble'&&['casa','depa'].includes(l.tipo)).sort(SORT.rec),'inmueble')}</div></section>
  <section class="band" style="padding-top:0"><div class="wrap split"><div><h2>Búsquedas populares</h2><div class="links">${POP.map((x,i)=>`<a href="#buscar" data-act="pop" data-i="${i}">${x[0]}</a>`).join('')}</div></div>
  <div><h2>Por ciudad</h2><div class="cities">${CITIES.map(([c,d])=>`<a href="#buscar" data-act="city" data-d="${d}"><span>${c}</span><sup>${visible().filter(l=>l.dep===d).length}</sup></a>`).join('')}</div></div></div></section>
  <section class="band" style="background:var(--sf)"><div class="wrap"><h2>Cómo funciona</h2><div class="how">
@@ -563,7 +583,7 @@ A.pop=b=>{const x=POP[+b.dataset.i];if(!x)return;S.f={cat:'',op:'',orden:'rec',m
 A.city=b=>{S.f={cat:'',op:'',orden:'rec',mon:'USD',dep:b.dataset.d};go('buscar')};
 A.report=b=>{const f=document.querySelector(`[data-form=report][data-id="${b.dataset.id}"]`);f.hidden=!f.hidden};
 A.nav=b=>{S.f={cat:b.dataset.cat||'',op:b.dataset.op||'',orden:'rec',mon:'USD'};go('buscar')};
-A.htab=b=>{const k=b.dataset.k;Object.assign(S.f,k==='a'?{cat:'auto',op:''}:k==='t'?{cat:'terreno',op:''}:{cat:'inmueble',op:k==='r'?'alquiler':'venta'});document.querySelectorAll('.seg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});const q=document.querySelector('.search [name=q]');if(q)q.placeholder=k==='a'?'Marca o modelo, ej. RAV4':'Tipo o zona, ej. depa con terraza'};
+A.htab=b=>{const k=b.dataset.k;document.querySelectorAll('.hbg img').forEach(i=>i.classList.toggle('on',i.dataset.k===k));Object.assign(S.f,k==='a'?{cat:'auto',op:''}:k==='t'?{cat:'terreno',op:''}:{cat:'inmueble',op:k==='r'?'alquiler':'venta'});document.querySelectorAll('.seg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});const q=document.querySelector('.search [name=q]');if(q)q.placeholder=k==='a'?'Marca o modelo, ej. RAV4':'Tipo o zona, ej. depa con terraza'};
 A.fset=b=>{const k=b.dataset.k,v=b.dataset.v;S.f[k]=v;if(k==='cat'){['op','tipo','marca','amin','amax','kmax','trans','comb','dorm','banos','coch','uso','armin','armax','carr','x4','amob','masc','pisc'].forEach(x=>delete S.f[x]);if(v==='auto')S.f.op=''}refilters()};
 A.fdel=b=>{delete S.f[b.dataset.k];if(b.dataset.k==='dep')delete S.f.dist;refilters()};
 A.freset=()=>{S.f={cat:S.f.cat,op:S.f.op,orden:S.f.orden,mon:'USD'};refilters()};
@@ -573,7 +593,7 @@ A.fav=b=>{const id=b.dataset.id,i=S.yo.favs.indexOf(id);const on=i<0;on?S.yo.fav
  toast(on?'Guardado en favoritos':'Quitado de favoritos');const [v]=route();if(v==='anuncio'||v==='cuenta')render();else{document.querySelectorAll(`.fav[data-id="${id}"]`).forEach(x=>{x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});$('#fc').textContent=S.yo.favs.length}};
 A.cmp=b=>{const id=b.dataset.id,i=S.comp.indexOf(id);if(b.checked){const f=byId(S.comp[0]),g=grp(byId(id));if(f&&grp(f)!==g){b.checked=false;toast(`Solo se comparan anuncios del mismo tipo. Ya tienes ${GRPN[grp(f)]}: limpia el comparador para comparar ${GRPN[g]}.`);return}if(S.comp.length>=4){b.checked=false;toast('Puedes comparar hasta 4 anuncios');return}if(i<0)S.comp.push(id)}else if(i>=0)S.comp.splice(i,1);cbar()};
 A.cmprm=b=>{S.comp=S.comp.filter(x=>x!==b.dataset.id);render()};A.cmpclear=()=>{S.comp=[];render()};
-A.gal=b=>gal(+b.dataset.d);A.thumb=b=>gal(0,+b.dataset.i);
+A.car=b=>{const c=document.getElementById(b.dataset.c);if(c)c.scrollBy({left:+b.dataset.d*c.clientWidth*.9,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};A.gal=b=>gal(+b.dataset.d);A.thumb=b=>gal(0,+b.dataset.i);
 A.copy=async()=>{try{await navigator.clipboard.writeText(location.href);toast('Enlace copiado')}catch(e){toast('No se pudo copiar el enlace')}};
 A.tel=b=>{const l=byId(b.dataset.id);b.outerHTML=`<a class="btn" href="tel:${esc(l.vend.tel)}">${ic('phone')}<span class="tnum">${esc(l.vend.tel)}</span></a>`;track(l,'c')};
 A.contact=b=>track(byId(b.dataset.id),'c');
