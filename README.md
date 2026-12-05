@@ -1,4 +1,4 @@
-﻿# DondeCompro
+﻿# Solara
 
 Portal de clasificados de autos, inmuebles y terrenos en Perú (versión demo de solo lectura con anuncios de ejemplo).
 
