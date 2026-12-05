@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DondeCompro · Autos e inmuebles</title>
+<meta name="description" content="Compra, vende y alquila autos, casas, departamentos y terrenos en todo el Perú. Trato directo con el dueño por WhatsApp, sin comisiones.">
+<meta property="og:title" content="DondeCompro · Autos e inmuebles en el Perú"><meta property="og:description" content="Busca con filtros, compara y habla directo con el dueño. Publicar es gratis."><meta property="og:type" content="website"><meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -40 32 44'%3E%3Cpath d='M0 0C-3-9-13-14-13-24a13 13 0 0 1 26 0c0 10-10 15-13 24Z' fill='%23e0482f'/%3E%3Cpath d='M-6-23.5 0-29l6 5.5V-18h-12Z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobrio y seguro, como la sección de clasificados de un buen diario: el anuncio manda, la interfaz se calla.
+   IDEA: un índice de clasificados. Cada categoría es una entrada grande con su conteo; cada anuncio es foto, precio y tres datos.
+   PICTURE: el índice tipográfico gigante del inicio y las fotos de los vendedores; sin dibujos ni ilustraciones genéricas.
+   COLOUR and TYPE: blanco puro, tinta azul-noche, neutros teñidos en OKLCH, un solo acento bermellón para precio y acción; Familjen Grotesk + Hanken Grotesk, cifras tabulares.
+   LAYOUT: bordes iguales a 1240px, listas sin cajas, una banda oscura de contraste, paneles con menú lateral. */
+:root{color-scheme:light dark;
+--bg:light-dark(oklch(.995 0 0),oklch(.17 .012 260));--sf:light-dark(oklch(.968 .006 260),oklch(.215 .014 260));--sf2:light-dark(oklch(.935 .008 260),oklch(.26 .016 260));
+--ink:light-dark(oklch(.2 .02 262),oklch(.96 .006 260));--mute:light-dark(oklch(.48 .018 262),oklch(.72 .014 260));--line:light-dark(oklch(.9 .008 260),oklch(.3 .014 260));
+--acc:light-dark(oklch(.6 .2 33),oklch(.7 .18 36));--accink:oklch(.99 0 0);--ok:light-dark(oklch(.5 .12 160),oklch(.78 .13 160));--wa:oklch(.55 .14 152);
+--out:cubic-bezier(.23,1,.32,1);--drawer:cubic-bezier(.32,.72,0,1);--r:12px;
+--fd:"Familjen Grotesk",ui-sans-serif,system-ui,sans-serif;--fb:"Hanken Grotesk",ui-sans-serif,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scrollbar-color:var(--sf2) transparent;accent-color:var(--ink)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased;caret-color:var(--acc)}
+::selection{background:color-mix(in oklch,var(--acc) 26%,transparent);color:var(--ink)}
+h1,h2,h3,.price,.num{font-family:var(--fd);text-wrap:balance}
+h1{font-size:clamp(34px,5.2vw,64px);line-height:1;letter-spacing:-.035em;margin:0 0 .35em;font-weight:600}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.08;letter-spacing:-.025em;margin:0 0 .7em;font-weight:600}
+h3{font-size:16px;line-height:1.3;margin:0;font-weight:500;font-family:var(--fb)}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+.price,.num,td,.tnum{font-variant-numeric:tabular-nums}
+.band{padding:clamp(40px,6vw,96px) max(5vw,20px)}.wrap{max-width:1240px;margin:0 auto}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%;transition:border-color 150ms ease,box-shadow 150ms ease}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in oklch,var(--ink) 30%,var(--line))}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in oklch,var(--ink) 12%,transparent)}
+textarea{min-height:140px;resize:vertical}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+label{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform 140ms var(--out),background-color 150ms ease,border-color 150ms ease}
+.btn:active{transform:scale(.97)}.btn .i{width:18px;height:18px}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}.btn.acc{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+@media(hover:hover) and (pointer:fine){.btn:hover{border-color:color-mix(in oklch,var(--ink) 35%,var(--line))}.btn.pri:hover{background:color-mix(in oklch,var(--ink) 86%,var(--bg))}.btn.acc:hover{background:color-mix(in oklch,var(--acc) 88%,black)}.btn.ghost:hover{background:var(--sf)}}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in oklch,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid color-mix(in oklch,var(--line) 70%,transparent)}
+.top .wrap{display:flex;align-items:center;gap:28px;padding:12px max(5vw,20px);max-width:calc(1240px + 10vw)}
+.brand{display:flex;align-items:center;gap:8px;font:600 22px/1 var(--fd);letter-spacing:-.03em;text-decoration:none}
+.brand svg{width:22px;height:30px;flex:none;margin-top:-3px}.brand .bw{font-weight:500;color:var(--mute);letter-spacing:-.035em}.brand .bw b{font-weight:700;color:var(--ink)}
+.brand svg path{transition:transform 250ms var(--out);transform-origin:0 0}@media(hover:hover) and (pointer:fine){a.brand:hover svg path:first-child{transform:translateY(-1.5px)}}
+.nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}.nav a{flex:none;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:500;font-size:15px;color:var(--mute);transition:color 150ms ease,background-color 150ms ease}
+.nav a:hover,.nav a.on{color:var(--ink)}.nav a.on{background:var(--sf)}
+.tools{display:flex;gap:6px;align-items:center;margin-left:auto}.count{font:600 12px/1 var(--fb);background:var(--acc);color:var(--accink);border-radius:999px;padding:3px 6px;font-variant-numeric:tabular-nums}
+/* inicio */
+.hero{padding-top:clamp(48px,8vw,112px);padding-bottom:clamp(32px,5vw,64px)}
+.hero h1{max-width:15ch}.lead{font-size:clamp(17px,1.5vw,19px);color:var(--mute);max-width:52ch;margin:0 0 32px}
+[data-enter]>*{animation:enter 700ms var(--out) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes enter{from{opacity:0;transform:translateY(12px);filter:blur(4px)}}
+.search{max-width:980px}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--sf);margin-bottom:12px;max-width:100%;overflow-x:auto;scrollbar-width:none}.seg button{flex:none}
+.seg button{border:0;background:none;padding:0 16px;min-height:38px;border-radius:999px;cursor:pointer;font-weight:500;font-size:14px;color:var(--mute);transition:color 150ms ease,background-color 200ms var(--out),box-shadow 200ms ease}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px oklch(0 0 0/.08),0 2px 8px -2px oklch(0 0 0/.1)}
+.bar{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr) auto;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 2px 4px -2px oklch(.2 .02 262/.08),0 12px 32px -12px oklch(.2 .02 262/.18)}
+.bar label{padding:6px 20px;gap:0;font-size:12px;font-weight:600;color:var(--ink);border-right:1px solid var(--line);border-radius:0}
+.bar label:nth-child(3){border-right:0}.bar input,.bar select{border:0;padding:0;min-height:28px;background:transparent;box-shadow:none;font-size:15px;color:var(--ink)}
+.bar input::placeholder{color:var(--mute)}.bar .btn{min-height:52px;padding:0 24px}
+.index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);margin-top:clamp(48px,7vw,96px)}
+.index a{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:22px 4px;border-bottom:1px solid var(--line);text-decoration:none;font:600 clamp(26px,3.6vw,48px)/1 var(--fd);letter-spacing:-.035em;transition:color 200ms ease}
+.index a:nth-child(odd){border-right:1px solid var(--line);padding-right:28px}.index a:nth-child(even){padding-left:28px}
+.index sup{font:500 15px/1 var(--fb);letter-spacing:0;color:var(--mute);font-variant-numeric:tabular-nums}
+.index .arr{display:inline-block;transition:transform 250ms var(--out);color:var(--acc)}
+@media(hover:hover) and (pointer:fine){.index a:hover{color:var(--acc)}.index a:hover .arr{transform:translateX(6px)}}
+.dark{background:var(--ink);color:var(--bg)}.dark .mute{color:color-mix(in oklch,var(--bg) 70%,var(--ink))}
+/* anuncios */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:36px 24px}
+.card{position:relative;display:flex;flex-direction:column;gap:12px}
+.cimg{display:block;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;position:relative;background:var(--sf)}
+.cimg img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 500ms var(--out)}
+@media(hover:hover) and (pointer:fine){.card:hover .cimg img,.card:hover .ph{transform:scale(1.03)}}
+.ph{position:absolute;inset:0;display:grid;align-content:end;gap:2px;padding:18px;background:linear-gradient(160deg,var(--sf) 40%,var(--sf2));color:var(--ink);transition:transform 500ms var(--out)}
+.ph .i{position:absolute;right:18px;bottom:18px;width:22px;height:22px;color:var(--mute)}
+.ph b{font:600 clamp(26px,3vw,38px)/1 var(--fd);letter-spacing:-.035em}.ph span{font-size:13px;color:var(--mute)}
+.badges{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:1}.bdg{font:600 12px/1 var(--fb);padding:6px 9px;border-radius:999px;background:oklch(.99 0 0/.92);color:oklch(.2 .02 262);backdrop-filter:blur(6px)}
+.bdg.sold{background:var(--acc);color:var(--accink)}
+.fav{position:absolute;right:10px;top:10px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:oklch(.99 0 0/.9);color:oklch(.2 .02 262);display:grid;place-items:center;cursor:pointer;transition:transform 160ms var(--out),color 150ms ease;box-shadow:0 2px 8px -2px oklch(0 0 0/.2)}
+.fav:active{transform:scale(.88)}.fav.on{color:var(--acc)}.fav.on path{fill:currentColor}
+.cbody{display:grid;gap:3px;text-decoration:none}
+.price{font-weight:600;font-size:22px;letter-spacing:-.02em;white-space:nowrap}.price small{font:500 14px var(--fb);color:var(--mute);letter-spacing:0}
+.sub{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.specs,.loc{margin:0;color:var(--mute);font-size:14px}.loc{display:flex;gap:4px;align-items:center}.loc .i{width:15px;height:15px}
+.cmp{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:500;font-size:13px;color:var(--mute);cursor:pointer;width:max-content}.cmp input{width:16px;height:16px;min-height:0;margin:0}
+/* resultados */
+.res{display:grid;grid-template-columns:272px minmax(0,1fr);gap:48px;align-items:start}
+.filters{display:grid;gap:14px;position:sticky;top:88px;max-height:calc(100vh - 108px);overflow:auto;padding:2px 6px 24px 2px;scrollbar-width:thin}
+.filters h3{margin-top:14px;padding-top:18px;border-top:1px solid var(--line);font-weight:600;color:var(--ink)}.filters h3:first-child{margin-top:0;padding-top:0;border:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}.chipset button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 14px;min-height:38px;cursor:pointer;font-weight:500;font-size:14px;transition:background-color 150ms ease,color 150ms ease,border-color 150ms ease,transform 140ms var(--out)}
+.chipset button:active{transform:scale(.96)}.chipset button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;min-height:36px;padding:6px 10px 6px 14px;border-radius:999px;background:var(--sf);border:0;cursor:pointer}.chip .i{width:14px;height:14px}
+.ffbtn{display:none}.sheetfoot{display:none}
+.empty{padding:56px 24px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:var(--r)}
+/* ficha */
+.det{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:56px;align-items:start}
+.gal{position:relative;border-radius:16px;overflow:hidden;background:var(--sf)}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:3/2}.slide{flex:0 0 100%;scroll-snap-align:start;position:relative}.slide img{width:100%;height:100%;object-fit:cover;display:block}
+.gnav{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;border:0;background:oklch(.99 0 0/.92);color:oklch(.2 .02 262);cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 10px -2px oklch(0 0 0/.25);transition:transform 140ms var(--out)}
+.gnav:active{transform:scale(.92)}.gnav.p{left:14px}.gnav.n{right:14px}.gcount{position:absolute;right:14px;bottom:14px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}.thumbs button{flex:0 0 88px;height:64px;border:0;border-radius:8px;overflow:hidden;padding:0;cursor:pointer;background:var(--sf);opacity:.55;transition:opacity 150ms ease;position:relative}
+.thumbs button.on{opacity:1;outline:2px solid var(--ink);outline-offset:2px}.thumbs img{width:100%;height:100%;object-fit:cover}
+.side{position:sticky;top:88px;display:grid;gap:14px;padding:24px;border-radius:16px;background:var(--bg);border:1px solid var(--line);box-shadow:0 1px 2px oklch(0 0 0/.04),0 16px 40px -24px oklch(.2 .02 262/.25)}
+.side .price{font-size:36px;letter-spacing:-.03em}.side hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin:28px 0 40px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fact{padding:18px 16px 18px 0}.fact+.fact{padding-left:16px;border-left:1px solid var(--line)}.fact b{display:block;font:600 22px/1.1 var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.fact span{color:var(--mute);font-size:13px}
+.ctab{table-layout:fixed}.ctab th,.ctab td{width:auto;padding:12px 16px 12px 0;overflow-wrap:anywhere}.ctab thead th{vertical-align:top;padding-bottom:20px}.ctab thead .cimg{width:100%;aspect-ratio:4/3}.ctab thead a:not(.cimg){font-weight:600;text-decoration:none;line-height:1.35}
+table{border-collapse:collapse;width:100%}td,th{padding:12px 8px 12px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mute);font-weight:500;font-size:14px;width:40%}
+.calc{background:var(--sf);border-radius:16px;padding:24px;display:grid;gap:14px}.calc .num{font-size:clamp(30px,3vw,40px);font-weight:600;letter-spacing:-.03em}
+.note{font-size:13px;color:var(--mute)}.muted{color:var(--mute)}
+.info{display:flex;gap:10px;align-items:start;background:var(--sf);border-radius:10px;padding:12px 14px;font-size:14px}.info .i{width:18px;height:18px;margin-top:1px;color:var(--mute)}
+/* publicar */
+.pub{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:56px;align-items:start}
+.form{display:grid;gap:40px;max-width:680px}.fs{display:grid;gap:14px;border:0;padding:0;margin:0}
+.fs legend{font:600 20px/1.2 var(--fd);letter-spacing:-.02em;padding:0;margin-bottom:14px}
+.ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.up{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--sf)}
+.up img{width:100%;height:100%;object-fit:cover}.up button{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;border:0;background:oklch(.15 0 0/.7);color:#fff;cursor:pointer;display:grid;place-items:center}.up button .i{width:14px;height:14px}
+.drop{display:grid;place-items:center;align-content:center;gap:6px;aspect-ratio:1;border:1px dashed color-mix(in oklch,var(--ink) 25%,var(--line));border-radius:10px;cursor:pointer;color:var(--mute);font-size:13px;text-align:center;padding:8px;background:var(--bg);transition:background-color 150ms ease}
+.drop:hover{background:var(--sf)}
+/* cuenta */
+.acct{display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px;align-items:start}
+.menu{display:grid;gap:2px;position:sticky;top:88px}.menu b{font-size:13px;font-weight:500;color:var(--mute);margin:18px 12px 6px}.menu b:first-child{margin-top:0}
+.menu button{text-align:left;border:0;background:none;padding:0 12px;border-radius:8px;cursor:pointer;font-weight:500;min-height:42px;color:var(--mute);transition:background-color 150ms ease,color 150ms ease}
+.menu button:hover{color:var(--ink)}.menu button.on{background:var(--sf);color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:0;margin:0 0 32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat1{padding:18px 32px 18px 0;margin-right:32px;border-right:1px solid var(--line)}.stat1:last-child{border:0;margin:0}
+.stat1 b{display:block;font:600 32px/1 var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.stat1 span{font-size:13px;color:var(--mute)}
+.rows{display:grid}.row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}.row:first-child{border-top:1px solid var(--line)}
+.row .cimg{border-radius:8px}.row .ph{padding:10px}.row .ph b{font-size:18px}.row .ph span,.row .ph .i{display:none}
+.row .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--sf)}.pill.activo{color:var(--ok)}.pill.vendido{color:var(--acc)}
+.meta{color:var(--mute);font-size:13px;display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-variant-numeric:tabular-nums}
+.cbar{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:30;display:flex;gap:6px;align-items:center;background:var(--ink);color:var(--bg);padding:6px 6px 6px 20px;border-radius:999px;box-shadow:0 12px 32px -8px oklch(0 0 0/.35);transition:transform 300ms var(--drawer),opacity 200ms ease;font-weight:500}
+.cbar .btn{background:transparent;border-color:color-mix(in oklch,var(--bg) 30%,transparent);color:var(--bg)}.cbar .btn.pri{background:var(--bg);color:var(--ink)}
+.cbar.hide{transform:translateY(150%);opacity:0;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:84px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:40;font-size:15px;transition:opacity 200ms ease,transform 300ms var(--out);box-shadow:0 12px 32px -8px oklch(0 0 0/.35)}
+.toast.hide{opacity:0;transform:translateY(8px);pointer-events:none}
+.inline{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}footer .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:32px;align-items:start}
+.scroll{overflow-x:auto}
+.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:56px}
+.links{display:flex;flex-wrap:wrap;gap:8px}.links a{padding:10px 16px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;transition:border-color 150ms ease,background-color 150ms ease}
+.links a:hover{border-color:var(--ink);background:var(--sf)}
+.cities{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}.cities a{display:flex;justify-content:space-between;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none;font:600 20px/1.2 var(--fd);letter-spacing:-.02em}
+.cities a:nth-child(odd){margin-right:20px}.cities sup{font:500 13px var(--fb);color:var(--mute)}.cities a:hover{color:var(--acc)}
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}.how h3{font:600 20px/1.2 var(--fd);letter-spacing:-.02em;margin-bottom:16px}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:0;counter-reset:s}.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);padding:16px 0;border-top:1px solid var(--line);color:var(--mute)}
+.steps li::before{content:counter(s);font:600 15px/1.5 var(--fd);color:var(--ink)}.steps b{color:var(--ink);font-weight:600}
+.tips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 32px}.tips li{color:var(--mute);font-size:15px}.tips b{display:block;color:var(--ink);font:600 18px/1.25 var(--fd);letter-spacing:-.015em;margin-bottom:4px}
+.faq{border-top:1px solid var(--line);max-width:860px}.faq details{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;list-style:none;padding:18px 36px 18px 0;font-weight:600;font-size:17px;position:relative}
+.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"";position:absolute;right:6px;top:50%;width:10px;height:10px;border-right:1.75px solid currentColor;border-bottom:1.75px solid currentColor;transform:translateY(-70%) rotate(45deg);transition:transform 200ms var(--out)}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}.faq details p{margin:0 0 18px;color:var(--mute);max-width:68ch}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2.4fr);gap:48px}.fcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.fcols h4{font:600 14px var(--fb);color:var(--ink);margin:0 0 12px}.fcols a{display:block;text-decoration:none;padding:5px 0;color:var(--mute);font-size:14px}.fcols a:hover{color:var(--ink)}
+.fbot{display:flex!important;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-top:48px!important;padding-top:24px;border-top:1px solid var(--line);font-size:13px}.fbot a{text-decoration:none}.fbot a:hover{color:var(--ink)}
+.lr{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink)}
+.doc{max-width:760px}.doc h2{margin-top:44px}.doc p,.doc li{color:color-mix(in oklch,var(--ink) 80%,var(--bg));max-width:68ch}.doc .draft{margin-bottom:28px}
+.xchk{display:flex;flex-wrap:wrap;gap:8px}.xchk label{flex-direction:row;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:40px;color:var(--ink);font-weight:500;cursor:pointer;transition:border-color 150ms ease,background-color 150ms ease}
+.xchk label:has(input:checked){border-color:var(--ink);background:var(--sf)}.xchk input{width:16px;height:16px;min-height:0;margin:0}
+.feat{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 8px;padding:0}.feat li{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--sf);font-size:14px}.feat .i{width:16px;height:16px;color:var(--ok)}
+.was{font:500 16px var(--fb);color:var(--mute);text-decoration:line-through;margin-right:8px}.off{color:var(--acc);font-weight:600;font-size:14px}
+.inbox{display:grid;gap:10px}.inbox article{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.inbox h4{margin:0 0 4px;font-size:15px}
+@media(max-width:960px){.split,.how,.foot .wrap{grid-template-columns:minmax(0,1fr);gap:40px}.fcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tips{grid-template-columns:minmax(0,1fr)}.cities{grid-template-columns:minmax(0,1fr)}.cities a:nth-child(odd){margin-right:0}}
+.map{position:relative;height:clamp(300px,42vw,440px);border-radius:16px;overflow:hidden;background:light-dark(oklch(.92 .03 230),oklch(.22 .035 240));border:1px solid var(--line)}
+.map svg{position:absolute;inset:0;width:100%;height:100%;display:block}.map.pick{cursor:crosshair}
+.base{fill:light-dark(oklch(.955 .006 95),oklch(.245 .012 260));stroke:light-dark(oklch(.78 .012 260),oklch(.4 .014 260));stroke-width:1.2}
+.land{fill:light-dark(oklch(.99 .003 95),oklch(.27 .012 260));stroke:light-dark(oklch(.8 .012 260),oklch(.4 .014 260));stroke-width:1;stroke-linejoin:round}
+.land.t{fill:light-dark(oklch(.95 .05 40),oklch(.33 .06 36));stroke:var(--acc);stroke-width:2}
+.mlbl{font:500 11px var(--fb);fill:var(--mute);paint-order:stroke;stroke:light-dark(oklch(.99 .003 95),oklch(.27 .012 260));stroke-width:3px;stroke-linejoin:round}
+.mlbl.t{font:600 13px var(--fb);fill:var(--ink)}.scale{font:500 11px var(--fb);fill:var(--ink)}
+.mapmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.maptag{position:absolute;left:12px;top:12px;z-index:1}
+.route{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px;margin:20px 0 48px;align-items:start}.route>div:nth-child(3),.route .go{grid-column:1/-1}
+.eta{font:600 22px/1.2 var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-height:1.2em}
+.go{display:flex;flex-wrap:wrap;gap:8px}.go a.lnk{font-size:14px;color:var(--mute);align-self:center;margin-left:4px}
+@media(max-width:680px){.route{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:960px){.menu[data-g=v] button[data-g=c],.menu[data-g=c] button[data-g=v]{display:none}}
+@media(max-width:960px){.res,.det,.pub,.acct{grid-template-columns:minmax(0,1fr);gap:32px}.side,.menu{position:static}
+ .filters{position:fixed;inset:0;z-index:50;background:var(--bg);max-height:none;padding:20px 20px 100px;transform:translateY(100%);transition:transform 450ms var(--drawer)}
+ .filters.open{transform:none}.ffbtn{display:inline-flex}.sheetfoot{display:flex;position:fixed;left:0;right:0;bottom:0;padding:12px 20px;background:var(--bg);border-top:1px solid var(--line);gap:8px;z-index:51}
+ .menu{display:flex;overflow-x:auto;scrollbar-width:none}.menu b{display:none}.menu button{flex:none}.pubprev{display:none}footer .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.bar{grid-template-columns:minmax(0,1fr);border-radius:18px;padding:8px}.bar label{border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}.bar label:nth-child(3){border-bottom:0}.bar .btn{border-radius:12px}
+ .index{grid-template-columns:minmax(0,1fr)}.index a:nth-child(odd){border-right:0;padding-right:4px}.index a:nth-child(even){padding-left:4px}
+ .row{grid-template-columns:92px minmax(0,1fr)}.row .acts{grid-column:1/-1;justify-content:flex-start}.stat1{padding-right:20px;margin-right:20px}
+ .top .wrap{flex-wrap:wrap;gap:6px 12px}.nav{order:3;flex-basis:100%;margin:0 -12px}.tools .hidem{display:none}.det .side{order:-1}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition-duration:1ms!important;scroll-behavior:auto!important}[data-enter]>*{animation:fade 300ms ease both}@keyframes fade{from{opacity:0}}}
+.index .arr .i{width:clamp(22px,2.4vw,32px);height:clamp(22px,2.4vw,32px)}
+[hidden]{display:none!important}
+.warn{display:block;background:var(--sf);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="#inicio" aria-label="DondeCompro, inicio"><svg viewBox="-16 -40 32 44" aria-hidden="true"><path d="M0 0C-3-9-13-14-13-24a13 13 0 0 1 26 0c0 10-10 15-13 24Z" fill="var(--acc)"/><path d="M-6-23.5 0-29l6 5.5V-18h-12Z" fill="var(--accink)"/></svg><span class="bw">donde<b>compro</b></span></a>
+ <nav class="nav" id="nav" aria-label="Categorías"><a href="#buscar" data-act="nav" data-cat="auto">Autos</a><a href="#buscar" data-act="nav" data-cat="inmueble" data-op="venta">Inmuebles en venta</a><a href="#buscar" data-act="nav" data-cat="inmueble" data-op="alquiler">Alquileres</a><a href="#buscar" data-act="nav" data-cat="terreno">Terrenos</a></nav>
+ <div class="tools"><button class="btn ghost sm" id="themeb" data-act="theme" aria-label="Cambiar a modo oscuro" title="Modo claro u oscuro"><svg class="i" viewBox="0 0 24 24" id="themei"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><a class="btn ghost sm" href="#cuenta" data-act="tab" data-tab="favs" aria-label="Favoritos"><svg class="i" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span class="count" id="fc">0</span></a><a class="btn ghost sm" href="#cuenta" data-act="tab" data-tab="mis" aria-label="Mi panel"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><span class="hidem">Mi panel</span></a><a class="btn pri sm" href="#publicar" data-act="nuevo">Publicar</a></div>
+</div></header>
+<main id="app"><div class="band wrap muted">Cargando anuncios…</div></main>
+<footer class="band foot"><div class="wrap">
+ <div><b class="brand" style="font-size:22px"><svg viewBox="-16 -40 32 44" aria-hidden="true"><path d="M0 0C-3-9-13-14-13-24a13 13 0 0 1 26 0c0 10-10 15-13 24Z" fill="var(--acc)"/><path d="M-6-23.5 0-29l6 5.5V-18h-12Z" fill="var(--accink)"/></svg><span class="bw">donde<b>compro</b></span></b><p style="margin:10px 0 20px;max-width:34ch">Autos, casas, departamentos y terrenos de todo el Perú, con trato directo entre personas y sin comisiones.</p><label style="width:190px">Tipo de cambio (S/ por US$)<input id="tc" type="number" step="0.01" min="1" inputmode="decimal"></label></div>
+ <nav class="fcols" aria-label="Pie de página">
+  <div><h4>Comprar</h4><a href="#buscar" data-act="nav" data-cat="auto">Autos</a><a href="#buscar" data-act="nav" data-cat="inmueble" data-op="venta">Inmuebles en venta</a><a href="#buscar" data-act="nav" data-cat="inmueble" data-op="alquiler">Alquileres</a><a href="#buscar" data-act="nav" data-cat="terreno">Terrenos</a><a href="#comparar">Comparador</a></div>
+  <div><h4>Vender</h4><a href="#publicar" data-act="nuevo">Publicar gratis</a><a href="#cuenta" data-act="tab" data-tab="mis">Mi panel de vendedor</a><a href="#ayuda" data-act="go" data-h="ayuda" data-s="vender">Consejos para vender</a></div>
+  <div><h4>Ciudades</h4><a href="#buscar" data-act="city" data-d="Lima">Lima</a><a href="#buscar" data-act="city" data-d="Arequipa">Arequipa</a><a href="#buscar" data-act="city" data-d="La Libertad">Trujillo</a><a href="#buscar" data-act="city" data-d="Lambayeque">Chiclayo</a><a href="#buscar" data-act="city" data-d="Piura">Piura</a><a href="#buscar" data-act="city" data-d="Cusco">Cusco</a></div>
+  <div><h4>DondeCompro</h4><a href="#nosotros">Nosotros</a><a href="#ayuda">Centro de ayuda</a><a href="#ayuda" data-act="go" data-h="ayuda" data-s="seguridad">Compra segura</a><a href="#contacto">Contacto</a></div>
+ </nav></div>
+ <div class="wrap fbot"><span>© 2026 DondeCompro</span><a href="#terminos">Términos y condiciones</a><a href="#privacidad">Política de privacidad</a><a href="#reclamaciones" class="lr"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Libro de reclamaciones</a><span>Los anuncios «Ejemplo» son de muestra.</span></div></footer>
+<div class="cbar hide" id="cbar"><span id="cbt" class="tnum">Comparar</span><a class="btn sm pri" href="#comparar">Ver comparación</a><button class="btn sm" data-act="cmpclear">Limpiar</button></div>
+<div class="toast hide" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('es-PE',{maximumFractionDigits:0});
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const rid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-5);
+const day=864e5,now=Date.now();
+let RATE=3.75;try{RATE=+localStorage.getItem('llv-tc')||3.75}catch(e){}
+const LOC={'Lima':['Miraflores','San Isidro','Santiago de Surco','La Molina','San Borja','Barranco','Jesús María','Magdalena del Mar','Pueblo Libre','San Miguel','Lince','Los Olivos','San Martín de Porres','Chorrillos','Ate','Cercado de Lima','Lurín','Punta Hermosa','Cieneguilla','Pachacámac'],'Callao':['Callao','La Perla','Bellavista','La Punta'],'Arequipa':['Arequipa','Cayma','Yanahuara','José Luis Bustamante y Rivero','Cerro Colorado','Sachaca'],'La Libertad':['Trujillo','Víctor Larco Herrera','Huanchaco'],'Piura':['Piura','Castilla','Máncora','Sullana'],'Lambayeque':['Chiclayo','La Victoria','Pimentel'],'Cusco':['Cusco','Wanchaq','San Sebastián','Urubamba'],'Ica':['Ica','Paracas','Chincha Alta'],'Junín':['Huancayo','El Tambo'],'Áncash':['Huaraz','Chimbote','Nuevo Chimbote'],'Cajamarca':['Cajamarca'],'Puno':['Puno','Juliaca'],'Tacna':['Tacna'],'Loreto':['Iquitos'],'San Martín':['Tarapoto','Moyobamba'],'Ucayali':['Pucallpa'],'Amazonas':[],'Apurímac':[],'Ayacucho':[],'Huancavelica':[],'Huánuco':[],'Madre de Dios':[],'Moquegua':[],'Pasco':[],'Tumbes':[]};
+const MARCAS=['Toyota','Hyundai','Kia','Nissan','Chevrolet','Suzuki','Mazda','Volkswagen','Mitsubishi','Honda','Ford','Subaru','Renault','Changan','Geely','JAC','BMW','Mercedes-Benz','Audi','Otra'];
+const TIPOS={casa:'Casa',depa:'Departamento',oficina:'Oficina',local:'Local comercial'};
+const XF={auto:[['carr','Carrocería','sel',['Sedán','Hatchback','SUV','Pickup','Station wagon','Van','Coupé','Convertible']],['cond','Condición','sel',['Usado','Seminuevo','Nuevo']],['color','Color','txt'],['puertas','Puertas','num'],['trac','Tracción','sel',['4x2','4x4','AWD']],['motor','Cilindrada (cc)','num'],['duenos','Número de dueños','num']],
+ inmueble:[['antig','Antigüedad en años (0 = estreno)','num'],['techada','Área techada (m²)','num'],['piso','Piso','num'],['mant','Mantenimiento mensual (S/)','num'],['vista','Vista','sel',['Exterior','Interior']]],
+ terreno:[['frente','Frente (m)','num'],['fondo','Fondo (m)','num'],['zonif','Zonificación','txt']]};
+const XC={auto:[['soat','SOAT vigente'],['rt','Revisión técnica al día'],['unico','Único dueño'],['permuta','Acepta permuta'],['finan','Acepta financiamiento']],
+ inmueble:[['amob','Amoblado'],['masc','Acepta mascotas'],['asc','Ascensor'],['piscina','Piscina'],['gym','Gimnasio'],['terraza','Terraza'],['jardin','Jardín'],['seg','Seguridad 24 h'],['parrilla','Zona de parrilla'],['visitas','Estacionamiento de visitas'],['sunarp','Inscrito en SUNARP']],
+ terreno:[['agua','Agua'],['luz','Luz'],['desague','Desagüe'],['esquina','En esquina'],['sunarp','Inscrito en SUNARP']]};
+const CATN={auto:'Autos',inmueble:'Inmuebles',terreno:'Terrenos'};
+const grp=l=>!l?'':l.cat==='inmueble'?'i'+l.op:l.cat,GRPN={auto:'autos',terreno:'terrenos',iventa:'inmuebles en venta',ialquiler:'alquileres'};
+const mk=(o)=>Object.assign({estado:'activo',fotos:[],ej:true,uid:'',vend:{nombre:'Vendedor de ejemplo',tipo:'Particular'}},o);
+const SAMPLES=[
+mk({id:'ej01',x:{carr:'SUV',cond:'Usado',color:'Negro',puertas:5,trac:'4x2',motor:2487,duenos:1},c:['soat','rt','unico','finan'],neg:true,lat:-12.1391,lng:-76.9935,ubic:'exacta',dir:'Dirección de ejemplo',cat:'auto',op:'venta',titulo:'Toyota RAV4 Hybrid 2022, único dueño',precio:31900,moneda:'USD',dep:'Lima',dist:'Santiago de Surco',marca:'Toyota',modelo:'RAV4',anio:2022,km:28000,trans:'Automática',comb:'Híbrido',desc:'Mantenimientos en concesionario, SOAT vigente, lunas polarizadas de fábrica. Se entrega con tarjeta de propiedad al día.',creado:now-1*day,vend:{nombre:'Autos del Sur (ejemplo)',tipo:'Concesionario'}}),
+mk({id:'ej02',x:{antig:8,techada:118,piso:7,mant:650,vista:'Exterior'},c:['asc','terraza','seg','sunarp','visitas'],lat:-12.1211,lng:-77.0297,ubic:'exacta',dir:'Dirección de ejemplo',cat:'inmueble',op:'venta',tipo:'depa',titulo:'Depa de 3 dormitorios con vista al parque',precio:245000,moneda:'USD',dep:'Lima',dist:'Miraflores',dorm:3,banos:2,area:118,cochera:1,desc:'Piso 7, cocina abierta, balcón, área de lavandería, ascensor directo. A dos cuadras del malecón.',creado:now-2*day}),
+mk({id:'ej03',x:{antig:12,piso:3,vista:'Interior'},c:['amob','masc','asc'],lat:-12.0757,lng:-77.0636,ubic:'aprox',dir:'Dirección de ejemplo',cat:'inmueble',op:'alquiler',tipo:'depa',titulo:'Minidepartamento amoblado cerca a universidades',precio:1900,moneda:'PEN',dep:'Lima',dist:'Pueblo Libre',dorm:1,banos:1,area:42,cochera:0,desc:'Incluye mantenimiento e internet. Ideal para estudiantes o profesionales. Contrato mínimo 6 meses.',creado:now-3*day}),
+mk({id:'ej04',x:{frente:10,fondo:20,zonif:'Residencial de densidad media'},c:['agua','luz','sunarp'],lat:-12.3343,lng:-76.8237,ubic:'exacta',dir:'Dirección de ejemplo',cat:'terreno',op:'venta',titulo:'Terreno de playa a 300 m del mar',precio:89000,moneda:'USD',dep:'Lima',dist:'Punta Hermosa',area:200,uso:'Residencial',desc:'Inscrito en Registros Públicos, con factibilidad de agua y luz. Zona consolidada.',creado:now-4*day}),
+mk({id:'ej05',x:{carr:'Sedán',cond:'Usado',color:'Blanco',puertas:4,trac:'4x2',motor:1798,duenos:2},c:['soat','rt'],antes:14900,lat:-16.3836,lng:-71.5458,ubic:'exacta',dir:'Dirección de ejemplo',cat:'auto',op:'venta',titulo:'Toyota Corolla 2019 mecánico, económico',precio:13900,moneda:'USD',dep:'Arequipa',dist:'Cayma',marca:'Toyota',modelo:'Corolla',anio:2019,km:76000,trans:'Mecánica',comb:'Gasolina',desc:'Bien cuidado, llantas nuevas, revisión técnica al día.',creado:now-5*day}),
+mk({id:'ej06',x:{antig:15,techada:240,vista:'Exterior'},c:['jardin','terraza','parrilla','sunarp'],neg:true,lat:-8.1361,lng:-79.0442,ubic:'exacta',dir:'Dirección de ejemplo',cat:'inmueble',op:'venta',tipo:'casa',titulo:'Casa de dos pisos con jardín y cochera doble',precio:1350000,moneda:'PEN',dep:'La Libertad',dist:'Víctor Larco Herrera',dorm:4,banos:3,area:210,cochera:2,desc:'Sala-comedor amplia, estudio, jardín interior y terraza. Urbanización tranquila.',creado:now-6*day,vend:{nombre:'Norte Hogar (ejemplo)',tipo:'Inmobiliaria'}}),
+mk({id:'ej07',x:{antig:10,techada:220,vista:'Exterior'},c:['jardin','terraza','parrilla','seg','sunarp'],lat:-12.0797,lng:-76.9378,ubic:'aprox',dir:'Dirección de ejemplo',cat:'inmueble',op:'venta',tipo:'casa',titulo:'Casa moderna en condominio con seguridad',precio:465000,moneda:'USD',dep:'Lima',dist:'La Molina',dorm:4,banos:4,area:300,cochera:2,desc:'Condominio cerrado, sala de doble altura, cocina equipada y jardín. Cerca de colegios y supermercados.',creado:now-7*day}),
+mk({id:'ej08',x:{antig:6,techada:150,piso:12,mant:1800,vista:'Exterior'},c:['asc','seg','visitas'],lat:-12.0977,lng:-77.0365,ubic:'aprox',dir:'Dirección de ejemplo',cat:'inmueble',op:'alquiler',tipo:'oficina',titulo:'Oficina implementada en centro empresarial',precio:3200,moneda:'USD',dep:'Lima',dist:'San Isidro',dorm:0,banos:2,area:150,cochera:2,desc:'Planta libre, aire acondicionado, recepción y seguridad 24 h.',creado:now-8*day}),
+mk({id:'ej09',x:{frente:80,fondo:125,zonif:'Agrícola'},c:['agua'],lat:-13.3047,lng:-72.1156,ubic:'exacta',dir:'Dirección de ejemplo',cat:'terreno',op:'venta',titulo:'Terreno agrícola en el Valle Sagrado',precio:310000,moneda:'PEN',dep:'Cusco',dist:'Urubamba',area:10000,uso:'Agrícola',desc:'Una hectárea con agua de riego y acceso por trocha carrozable, a 15 minutos de la plaza de Urubamba.',creado:now-9*day}),
+mk({id:'ej10',x:{carr:'Hatchback',cond:'Usado',color:'Amarillo',puertas:5,trac:'4x2',motor:1368,duenos:1},c:['soat','rt','unico'],lat:-6.7714,lng:-79.8409,ubic:'exacta',dir:'Dirección de ejemplo',cat:'auto',op:'venta',titulo:'Kia Rio hatchback 2020 automático',precio:13200,moneda:'USD',dep:'Lambayeque',dist:'Chiclayo',marca:'Kia',modelo:'Rio',anio:2020,km:52000,trans:'Automática',comb:'Gasolina',desc:'Económico, ideal para ciudad. Un solo dueño.',creado:now-10*day}),
+mk({id:'ej11',x:{antig:0,techada:86,piso:5,mant:420,vista:'Exterior'},c:['asc','gym','piscina','terraza','seg','sunarp'],antes:199000,lat:-16.3889,lng:-71.5418,ubic:'exacta',dir:'Dirección de ejemplo',cat:'inmueble',op:'venta',tipo:'depa',titulo:'Departamento de estreno con terraza',precio:189000,moneda:'USD',dep:'Arequipa',dist:'Yanahuara',dorm:2,banos:2,area:86,cochera:1,desc:'Acabados de primera, vista a la campiña, gimnasio en el edificio.',creado:now-11*day}),
+mk({id:'ej12',x:{antig:18,techada:160},c:['jardin','masc'],lat:-13.5233,lng:-71.9663,ubic:'aprox',dir:'Dirección de ejemplo',cat:'inmueble',op:'alquiler',tipo:'casa',titulo:'Casa de 3 dormitorios con patio',precio:3800,moneda:'PEN',dep:'Cusco',dist:'Wanchaq',dorm:3,banos:2,area:180,cochera:1,desc:'Sala con chimenea, patio interior y cochera. Zona residencial tranquila.',creado:now-12*day})];
+SAMPLES.push(mk({id:'ej13',lat:-5.1945,lng:-80.6328,ubic:'exacta',dir:'Dirección de ejemplo',x:{carr:'Pickup',cond:'Usado',color:'Blanco',puertas:4,trac:'4x4',motor:2755,duenos:1},c:['soat','rt','unico','permuta'],cat:'auto',op:'venta',titulo:'Toyota Hilux 4x4 2020 doble cabina',precio:29500,moneda:'USD',dep:'Piura',dist:'Piura',marca:'Toyota',modelo:'Hilux',anio:2020,km:88000,trans:'Mecánica',comb:'Diésel',desc:'Lista para campo o ciudad. Tolva con protector, mantenimiento al día.',creado:now-13*day}));
+SAMPLES.push(mk({id:'ej14',x:{frente:8,fondo:20,zonif:'Residencial de densidad media'},c:['agua','luz','desague','sunarp'],lat:-16.3765,lng:-71.5612,ubic:'aprox',dir:'Dirección de ejemplo',cat:'terreno',op:'venta',titulo:'Lote urbano de 160 m² con servicios',precio:62000,moneda:'USD',dep:'Arequipa',dist:'Cerro Colorado',area:160,uso:'Residencial',desc:'Lote cercado en urbanización con pistas y veredas. Listo para construir.',creado:now-14*day}));
+{const PICS={ej01:['auto-suv-1','auto-suv-2'],ej02:['depa-sala-2','depa-dormitorio-2'],ej03:['depa-dormitorio-3'],ej04:['terreno-playa-1','terreno-playa-2'],ej05:['auto-sedan-1','auto-sedan-2'],ej06:['casa-fachada-2','casa-jardin-2'],ej07:['casa-fachada-1','casa-sala-1'],ej08:['depa-vista-3'],ej09:['terreno-campo-1','terreno-campo-2'],ej10:['auto-hatchback-1','auto-hatchback-2'],ej11:['depa-sala-1','depa-cocina-1'],ej12:['casa-fachada-3','casa-sala-3'],ej13:['auto-pickup-1','auto-pickup-2'],ej14:['terreno-urbano-1','terreno-urbano-2']};SAMPLES.forEach(l=>{if(PICS[l.id])l.src=PICS[l.id].map(n=>'img/'+n+'.jpg')})}
+const S={db:null,user:null,assets:null,uid:null,pub:[],mine:{perfil:{},items:[]},yo:{favs:[],listas:[],busq:[]},comp:[],f:{cat:'',op:'',orden:'rec',mon:'USD'},tab:'mis',edit:null,form:null,vend:null,loaded:false};
+try{S.comp=JSON.parse(sessionStorage.getItem('llv-cmp')||'[]')}catch(e){}
+
+/* ---------- íconos y fotos ---------- */
+const IP={search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+pin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',l:'<path d="m15 18-6-6 6-6"/>',r:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+auto:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+casa:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+depa:'<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+terreno:'<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
+sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+nav:'<polygon points="3 11 22 2 13 21 11 13 3 11"/>',check:'<path d="M20 6 9 17l-5-5"/>',play:'<polygon points="6 3 20 12 6 21 6 3"/>',flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IP[n]}</svg>`;
+function ph(l){const k=l.cat==='auto'?'auto':l.cat==='terreno'?'terreno':l.tipo==='casa'?'casa':'depa';const big=l.cat==='auto'?(l.modelo||l.marca||'Auto'):(l.area?fmt(l.area)+' m²':(TIPOS[l.tipo]||'Inmueble'));
+ const small=l.cat==='auto'?[l.marca,l.anio].filter(Boolean).join(' · '):[l.cat==='terreno'?'Terreno':TIPOS[l.tipo],l.dist].filter(Boolean).join(' · ');return `<div class="ph">${ic(k)}<b>${esc(big)}</b><span>${esc(small)}</span></div>`}
+const okId=id=>/^[A-Za-z0-9._-]{1,120}$/.test(id);
+const img=(l,i=0)=>l.src&&l.src[i]?`<img src="${l.src[i]}" alt="${esc(l.titulo)}" loading="lazy">`:l.fotos&&l.fotos[i]&&okId(l.fotos[i])?`<img src="/_blob/${encodeURIComponent(l.fotos[i])}" alt="${esc(l.titulo)}" loading="lazy">`:ph(l);
+const nPics=l=>Math.max(1,l.src?l.src.length:(l.fotos||[]).filter(okId).length);
+
+/* ---------- precios y datos ---------- */
+const usd=l=>l.moneda==='USD'?l.precio:l.precio/RATE;
+const money=(v,m)=>(m==='USD'?'US$ ':'S/ ')+fmt(v);
+const price=l=>money(l.precio,l.moneda)+(l.op==='alquiler'?' /mes':'');
+const price2=l=>'≈ '+(l.moneda==='USD'?money(l.precio*RATE,'PEN'):money(l.precio/RATE,'USD'));
+const specs=l=>l.cat==='auto'?`${l.anio} · ${fmt(l.km)} km · ${esc(l.trans)}`:l.cat==='terreno'?`${fmt(l.area)} m² · ${esc(l.uso||'')}`:`${TIPOS[l.tipo]||''} · ${l.dorm?l.dorm+' dorm · ':''}${l.banos} baños · ${fmt(l.area)} m²`;
+const ago=t=>{const d=Math.floor((Date.now()-t)/day);return d<1?'hoy':d===1?'ayer':`hace ${d} días`};
+const S2=(v,n=200)=>String(v??'').slice(0,n),N=(v)=>{const x=+v;return isFinite(x)&&x>=0?x:0};
+function clean(it,uid,perfil){if(!it||!/^[a-z0-9]{6,24}$/.test(it.id||''))return null;const cat=['auto','inmueble','terreno'].includes(it.cat)?it.cat:null;if(!cat)return null;
+ return{id:it.id,uid,cat,op:it.op==='alquiler'?'alquiler':'venta',tipo:TIPOS[it.tipo]?it.tipo:'',titulo:S2(it.titulo,90),precio:N(it.precio),moneda:it.moneda==='PEN'?'PEN':'USD',dep:S2(it.dep,40),dist:S2(it.dist,60),desc:S2(it.desc,3000),
+ marca:S2(it.marca,30),modelo:S2(it.modelo,40),anio:N(it.anio),km:N(it.km),trans:S2(it.trans,20),comb:S2(it.comb,20),dorm:N(it.dorm),banos:N(it.banos),area:N(it.area),cochera:N(it.cochera),uso:S2(it.uso,30),dir:S2(it.dir,160),x:cleanX(it.cat,it.x),c:Array.isArray(it.c)?it.c.filter(k=>(XC[it.cat]||[]).some(z=>z[0]===k)):[],neg:!!it.neg,antes:N(it.antes),video:/^https:\/\/[^\s"'<>]{4,300}$/.test(it.video||'')?it.video:'',ubic:it.ubic==='aprox'?'aprox':'exacta',lat:okLat(it.lat)?+it.lat:null,lng:okLng(it.lng)?+it.lng:null,
+ fotos:Array.isArray(it.fotos)?it.fotos.filter(x=>typeof x==='string'&&okId(x)).slice(0,10):[],creado:N(it.creado)||Date.now(),estado:['activo','pausado','vendido'].includes(it.estado)?it.estado:'activo',vendido:it.vendido&&typeof it.vendido==='object'?{precio:N(it.vendido.precio),fecha:N(it.vendido.fecha)}:null,
+ vend:{nombre:S2(perfil&&perfil.nombre,60)||'Vendedor',tipo:S2(perfil&&perfil.tipo,30)||'Particular',tel:S2(perfil&&perfil.tel,20).replace(/[^\d+]/g,'')}}}
+const cleanX=(cat,x)=>{const o={};if(x&&typeof x==='object')(XF[cat]||[]).forEach(([k,,t])=>{const v=x[k];if(v===''||v==null)return;o[k]=t==='num'?N(v):S2(v,40)});return o};
+const okLat=v=>typeof v==='number'&&v>-18.6&&v<0.2,okLng=v=>typeof v==='number'&&v>-81.5&&v<-68.4,isLL=l=>okLat(l.lat)&&okLng(l.lng);
+const all=()=>[...S.pub,...SAMPLES];
+const byId=id=>all().find(l=>l.id===id);
+const visible=()=>all().filter(l=>l.estado==='activo');
+
+/* ---------- filtro ---------- */
+function match(l,f){if(f.cat&&l.cat!==f.cat)return false;if(f.op&&l.op!==f.op)return false;if(f.tipo&&l.tipo!==f.tipo)return false;
+ if(f.dep&&l.dep!==f.dep)return false;if(f.dist&&l.dist!==f.dist)return false;
+ if(f.q){const t=norm([l.titulo,l.desc,l.marca,l.modelo,l.dist,l.dep,TIPOS[l.tipo]].join(' '));if(!norm(f.q).split(/\s+/).every(w=>t.includes(w)))return false}
+ const k=f.mon==='PEN'?1/RATE:1,u=usd(l);if(f.pmin&&u<f.pmin*k)return false;if(f.pmax&&u>f.pmax*k)return false;
+ if(l.cat==='auto'){if(f.marca&&l.marca!==f.marca)return false;if(f.amin&&l.anio<f.amin)return false;if(f.amax&&l.anio>f.amax)return false;if(f.kmax&&l.km>f.kmax)return false;if(f.trans&&l.trans!==f.trans)return false;if(f.comb&&l.comb!==f.comb)return false}
+ if(l.cat!=='auto'){if(f.armin&&l.area<f.armin)return false;if(f.armax&&l.area>f.armax)return false}
+ if(f.rebaja&&!(l.antes>l.precio))return false;const X=l.x||{},C=l.c||[];if(l.cat==='auto'){if(f.carr&&X.carr!==f.carr)return false;if(f.x4&&!['4x4','AWD'].includes(X.trac))return false}
+ if(l.cat==='inmueble'){if(f.amob&&!C.includes('amob'))return false;if(f.masc&&!C.includes('masc'))return false;if(f.pisc&&!C.includes('piscina'))return false;if(f.dorm&&l.dorm<f.dorm)return false;if(f.banos&&l.banos<f.banos)return false;if(f.coch&&l.cochera<1)return false}
+ if(l.cat==='terreno'&&f.uso&&l.uso!==f.uso)return false;return true}
+const SORT={rec:(a,b)=>b.creado-a.creado,pa:(a,b)=>usd(a)-usd(b),pd:(a,b)=>usd(b)-usd(a),ar:(a,b)=>(b.area||0)-(a.area||0),km:(a,b)=>(a.km||0)-(b.km||0)};
+const results=f=>visible().filter(l=>match(l,f)).sort(SORT[f.orden]||SORT.rec);
+
+/* ---------- piezas ---------- */
+function card(l){const fav=S.yo.favs.includes(l.id),c=S.comp.includes(l.id);
+ return `<article class="card"><a href="#a-${l.id}" class="cimg" tabindex="-1" aria-hidden="true">${img(l)}<span class="badges">${l.ej?'<span class="bdg">Ejemplo</span>':''}${l.op==='alquiler'?'<span class="bdg">Alquiler</span>':''}${l.antes>l.precio?'<span class="bdg sold">Rebajado</span>':''}${l.estado==='vendido'?'<span class="bdg sold">Vendido</span>':''}${nPics(l)>1?`<span class="bdg">${nPics(l)} fotos</span>`:''}</span></a>
+ <button class="fav ${fav?'on':''}" data-act="fav" data-id="${l.id}" aria-label="${fav?'Quitar de':'Guardar en'} favoritos" aria-pressed="${fav}">${ic('heart')}</button>
+ <a href="#a-${l.id}" class="cbody"><span class="price">${pr(l)}</span><span class="sub">${esc(price2(l))}</span><h3>${esc(l.titulo)}</h3><p class="specs">${specs(l)}</p><p class="loc">${ic('pin')}${esc(l.dist?l.dist+', ':'')}${esc(l.dep)} · ${ago(l.creado)}</p></a>
+ <label class="cmp"><input type="checkbox" data-act="cmp" data-id="${l.id}" ${c?'checked':''}> Comparar</label></article>`}
+const pr=l=>esc(money(l.precio,l.moneda))+(l.op==='alquiler'?'<small> /mes</small>':'');
+const grid=(ls,em)=>ls.length?`<div class="grid">${ls.map(card).join('')}</div>`:`<div class="empty">${em||'No hay anuncios que coincidan. Prueba quitando algún filtro.'}</div>`;
+const opts=(arr,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+arr.map(v=>{const [val,lab]=Array.isArray(v)?v:[v,v];return `<option value="${esc(val)}" ${String(sel??'')===String(val)?'selected':''}>${esc(lab)}</option>`}).join('');
+
+/* ---------- contenido del sitio ---------- */
+const POP=[['Depas en Miraflores',{cat:'inmueble',op:'venta',tipo:'depa',dep:'Lima',dist:'Miraflores'}],['SUV',{cat:'auto',carr:'SUV'}],['Autos hasta US$ 15 000',{cat:'auto',pmax:15000}],['Casas en venta en Arequipa',{cat:'inmueble',op:'venta',tipo:'casa',dep:'Arequipa'}],['Alquileres amoblados',{cat:'inmueble',op:'alquiler',amob:true}],['Aceptan mascotas',{cat:'inmueble',op:'alquiler',masc:true}],['Camionetas 4x4',{cat:'auto',x4:true}],['Oficinas en San Isidro',{cat:'inmueble',op:'alquiler',tipo:'oficina',dep:'Lima',dist:'San Isidro'}],['Terrenos de playa',{cat:'terreno',uso:'Playa / campo'}],['Terrenos agrícolas',{cat:'terreno',uso:'Agrícola'}],['Con piscina',{cat:'inmueble',pisc:true}],['Precios rebajados',{rebaja:true}]];
+const CITIES=[['Lima','Lima'],['Arequipa','Arequipa'],['Trujillo','La Libertad'],['Chiclayo','Lambayeque'],['Piura','Piura'],['Cusco','Cusco'],['Ica','Ica'],['Huancayo','Junín']];
+const FAQ=[['¿Cuánto cuesta publicar?','Nada. Publicar, editar y marcar como vendido es gratis, y DondeCompro no cobra comisión por la venta.'],['¿Cuántas fotos puedo subir?','Hasta 10 por anuncio. La primera es la portada. Las reducimos al subirlas para que carguen rápido también con datos móviles.'],['¿Cómo contacto al vendedor?','Con el botón de WhatsApp de cada anuncio, que abre una conversación con un mensaje listo. También puedes ver su teléfono.'],['¿Puedo ocultar mi dirección exacta?','Sí. Al publicar eliges si los compradores ven el punto exacto o solo el distrito.'],['¿Qué pasa cuando vendo?','Desde Mi panel marcas el anuncio como vendido o alquilado y guardas el precio final. Deja de mostrarse en las búsquedas.'],['¿Cómo reporto un anuncio sospechoso?','En la ficha del anuncio toca «Reportar este anuncio» y elige el motivo. Lo revisamos y, si incumple las reglas, lo retiramos.']];
+const DRAFT='<p class="warn draft">Borrador: revisa este texto con un abogado y completa los datos de la empresa (razón social, RUC y domicilio) antes de lanzar el sitio.</p>';
+const page=(t,b)=>`<section class="band"><div class="wrap doc"><h1>${t}</h1>${b}</div></section>`;
+
+/* ---------- vistas ---------- */
+const V={};
+V.inicio=()=>{const f=S.f,cnt=(cat,op)=>visible().filter(l=>l.cat===cat&&(!op||l.op===op)).length;const tab=f.cat==='auto'?'a':f.cat==='terreno'?'t':f.op==='alquiler'?'r':f.cat==='inmueble'?'v':'a';
+ return `<section class="band hero"><div class="wrap" data-enter><h1 style="--i:0">Autos, casas, depas y terrenos de todo el Perú</h1><p class="lead" style="--i:1">Filtra por lo que de verdad importa, compara lado a lado y habla directo con el dueño por WhatsApp. Publicar es gratis.</p>
+ <form class="search" data-form="hero" style="--i:2"><div class="seg" role="tablist">${[['a','Autos'],['v','Comprar inmueble'],['r','Alquilar'],['t','Terrenos']].map(([k,n])=>`<button type="button" role="tab" data-act="htab" data-k="${k}" class="${k===tab?'on':''}" aria-selected="${k===tab}">${n}</button>`).join('')}</div>
+ <div class="bar"><label>Qué buscas<input name="q" placeholder="${tab==='a'?'Marca o modelo, ej. RAV4':'Tipo o zona, ej. depa con terraza'}" value="${esc(f.q||'')}"></label><label>Dónde<select name="dep">${opts(Object.keys(LOC),f.dep,'Todo el Perú')}</select></label><label>Precio máximo (US$)<input name="pmax" type="number" inputmode="numeric" placeholder="Sin límite"></label><button class="btn acc">${ic('search')}Buscar</button></div></form>
+ <nav class="index" aria-label="Categorías" style="--i:3">${[['auto','','Autos'],['inmueble','venta','Inmuebles en venta'],['inmueble','alquiler','Alquileres'],['terreno','','Terrenos']].map(([c,o,n])=>`<a href="#buscar" data-act="nav" data-cat="${c}" data-op="${o}"><span>${n} <sup>${cnt(c,o)}</sup></span><span class="arr">${ic('arrow')}</span></a>`).join('')}</nav></div></section>
+ <section class="band" style="padding-top:clamp(16px,3vw,40px)"><div class="wrap"><div class="rhead"><h2 style="margin:0">Recién publicados</h2><a class="btn sm" href="#buscar" data-act="nav" data-cat="">Ver todos${ic('arrow')}</a></div>${grid(visible().sort(SORT.rec).slice(0,8))}</div></section>
+ <section class="band" style="padding-top:0"><div class="wrap split"><div><h2>Búsquedas populares</h2><div class="links">${POP.map((x,i)=>`<a href="#buscar" data-act="pop" data-i="${i}">${x[0]}</a>`).join('')}</div></div>
+ <div><h2>Por ciudad</h2><div class="cities">${CITIES.map(([c,d])=>`<a href="#buscar" data-act="city" data-d="${d}"><span>${c}</span><sup>${visible().filter(l=>l.dep===d).length}</sup></a>`).join('')}</div></div></div></section>
+ <section class="band" style="background:var(--sf)"><div class="wrap"><h2>Cómo funciona</h2><div class="how">
+ <div><h3>Si compras o alquilas</h3><ol class="steps"><li><span><b>Busca y filtra</b> por precio, zona, año, kilometraje, dormitorios, amoblado y más.</span></li><li><span><b>Guarda y compara</b> en favoritos y listas, y pon hasta 4 anuncios lado a lado.</span></li><li><span><b>Escribe al dueño</b> por WhatsApp y llega con Google Maps o Waze.</span></li></ol></div>
+ <div><h3>Si vendes o alquilas</h3><ol class="steps"><li><span><b>Publica gratis</b> con hasta 10 fotos, video y el precio en soles o dólares.</span></li><li><span><b>Recibe mensajes</b> directo en tu WhatsApp, sin intermediarios ni comisiones.</span></li><li><span><b>Mide y cierra</b>: ves vistas, contactos y favoritos, y marcas la venta.</span></li></ol></div></div></div></section>
+ <section class="band"><div class="wrap split"><div><h2>Compra con seguridad</h2><p class="muted" style="margin:0 0 24px;max-width:40ch">Cuatro hábitos que evitan casi todas las estafas en compraventas de autos e inmuebles.</p><a class="btn" href="#ayuda" data-act="go" data-h="ayuda" data-s="seguridad">Ver la guía completa${ic('arrow')}</a></div>
+ <ul class="tips"><li><b>No adelantes dinero</b>sin ver el auto o el inmueble en persona y con documentos.</li><li><b>Verifica en SUNARP</b>la placa del auto o la partida registral del inmueble antes de pagar.</li><li><b>Desconfía del apuro</b>y de precios muy por debajo del mercado.</li><li><b>Paga por banco</b>y formaliza ante notario: nunca en efectivo en la calle.</li></ul></div></section>
+ <section class="band" style="padding-top:0"><div class="wrap"><h2>Preguntas frecuentes</h2><div class="faq">${FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></section>
+ <section class="band dark"><div class="wrap inline" style="justify-content:space-between;align-items:center;gap:28px"><div><h2 style="margin-bottom:.35em">¿Vendes o alquilas?</h2><p class="mute" style="margin:0;max-width:58ch">Publica en minutos con fotos y precio en soles o dólares. Desde tu panel ves cuántos lo vieron, quién te escribió y quién lo guardó.</p></div><a class="btn acc" href="#publicar" data-act="nuevo">Publicar gratis${ic('arrow')}</a></div></section>`};
+
+function filtersHTML(){const f=S.f,b=(k,v,l)=>`<button type="button" data-act="fset" data-k="${k}" data-v="${v}" class="${String(f[k]||'')===v?'on':''}">${l}</button>`;
+ let h=`<h3>Categoría</h3><div class="chipset">${b('cat','','Todo')}${b('cat','auto','Autos')}${b('cat','inmueble','Inmuebles')}${b('cat','terreno','Terrenos')}</div>`;
+ if(f.cat!=='auto')h+=`<div class="chipset">${b('op','','Venta y alquiler')}${b('op','venta','Venta')}${b('op','alquiler','Alquiler')}</div>`;
+ h+=`<label>Palabras clave<input name="q" value="${esc(f.q||'')}" placeholder="ej. piscina, 4x4, estreno"></label>
+ <label>Departamento<select name="dep">${opts(Object.keys(LOC),f.dep,'Todo el Perú')}</select></label>
+ ${f.dep&&LOC[f.dep]&&LOC[f.dep].length?`<label>Distrito<select name="dist">${opts(LOC[f.dep],f.dist,'Todos')}</select></label>`:''}
+ <h3>Precio</h3><div class="chipset">${b('mon','USD','US$')}${b('mon','PEN','S/')}</div><div class="two"><input name="pmin" type="number" inputmode="numeric" placeholder="Mínimo" aria-label="Precio mínimo" value="${esc(f.pmin||'')}"><input name="pmax" type="number" inputmode="numeric" placeholder="Máximo" aria-label="Precio máximo" value="${esc(f.pmax||'')}"></div>`;
+ if(f.cat==='auto')h+=`<h3>Auto</h3><label>Marca<select name="marca">${opts(MARCAS,f.marca,'Todas')}</select></label><label>Carrocería<select name="carr">${opts(XF.auto[0][3],f.carr,'Todas')}</select></label><label class="cmp"><input type="checkbox" name="x4" ${f.x4?'checked':''}> Solo 4x4 o AWD</label><div class="two"><label>Año desde<input name="amin" type="number" inputmode="numeric" value="${esc(f.amin||'')}" placeholder="2015"></label><label>Año hasta<input name="amax" type="number" inputmode="numeric" value="${esc(f.amax||'')}" placeholder="${new Date().getFullYear()+1}"></label></div>
+ <label>Kilometraje máximo<select name="kmax">${opts([[20000,'20 000 km'],[50000,'50 000 km'],[80000,'80 000 km'],[120000,'120 000 km']],f.kmax,'Cualquiera')}</select></label>
+ <label>Transmisión<select name="trans">${opts(['Automática','Mecánica'],f.trans,'Cualquiera')}</select></label><label>Combustible<select name="comb">${opts(['Gasolina','Diésel','GLP','GNV','Híbrido','Eléctrico'],f.comb,'Cualquiera')}</select></label>`;
+ if(f.cat==='inmueble')h+=`<h3>Inmueble</h3><label>Tipo<select name="tipo">${opts(Object.entries(TIPOS),f.tipo,'Todos')}</select></label><div class="two"><label>Dormitorios<select name="dorm">${opts([[1,'1+'],[2,'2+'],[3,'3+'],[4,'4+']],f.dorm,'Todos')}</select></label><label>Baños<select name="banos">${opts([[1,'1+'],[2,'2+'],[3,'3+']],f.banos,'Todos')}</select></label></div>
+ <label class="cmp"><input type="checkbox" name="coch" ${f.coch?'checked':''}> Con cochera</label><label class="cmp"><input type="checkbox" name="amob" ${f.amob?'checked':''}> Amoblado</label><label class="cmp"><input type="checkbox" name="masc" ${f.masc?'checked':''}> Acepta mascotas</label><label class="cmp"><input type="checkbox" name="pisc" ${f.pisc?'checked':''}> Con piscina</label>`;
+ if(f.cat==='terreno')h+=`<h3>Terreno</h3><label>Uso<select name="uso">${opts(['Residencial','Comercial','Agrícola','Industrial','Playa / campo'],f.uso,'Todos')}</select></label>`;
+ if(f.cat&&f.cat!=='auto')h+=`<label>Área (m²)</label><div class="two"><input name="armin" type="number" inputmode="numeric" placeholder="Mín." aria-label="Área mínima" value="${esc(f.armin||'')}"><input name="armax" type="number" inputmode="numeric" placeholder="Máx." aria-label="Área máxima" value="${esc(f.armax||'')}"></div>`;
+ return h+`<label class="cmp"><input type="checkbox" name="rebaja" ${f.rebaja?'checked':''}> Solo precios rebajados</label><button type="button" class="btn" data-act="freset">Limpiar filtros</button>`}
+const LBL={carr:'%',x4:'4x4 o AWD',amob:'Amoblado',masc:'Acepta mascotas',pisc:'Con piscina',rebaja:'Rebajados',q:'“%”',dep:'%',dist:'%',marca:'%',amin:'Desde %',amax:'Hasta %',kmax:'≤ % km',trans:'%',comb:'%',tipo:'%',dorm:'% + dorm',banos:'% + baños',coch:'Con cochera',uso:'%',armin:'≥ % m²',armax:'≤ % m²',pmin:'Mín. %',pmax:'Máx. %'};
+V.buscar=()=>{const r=results(S.f);return `<section class="band"><div class="wrap res"><form class="filters" id="ff" data-form="f" aria-label="Filtros">${filtersHTML()}<div class="sheetfoot"><button type="button" class="btn pri" style="flex:1" data-act="ffclose">Ver ${r.length} resultados</button></div></form>
+ <div><div class="rhead"><h1 style="font-size:clamp(24px,3vw,34px);margin:0">${S.f.cat?CATN[S.f.cat]:'Todos los anuncios'}${S.f.op==='alquiler'?' en alquiler':S.f.op==='venta'?' en venta':''}${S.f.dep?' en '+esc(S.f.dep):''}</h1>
+ <div class="inline"><button class="btn sm ffbtn" data-act="ffopen">${ic('sliders')}Filtros</button><button class="btn sm" data-act="savesearch">Guardar búsqueda</button><select id="orden" aria-label="Ordenar" style="width:auto;min-height:36px">${opts([['rec','Más recientes'],['pa','Precio: menor a mayor'],['pd','Precio: mayor a menor'],['ar','Mayor área'],['km','Menor kilometraje']],S.f.orden)}</select></div></div>
+ <div id="rbody">${rbody(r)}</div></div></div></section>`};
+function rbody(r){const ch=Object.keys(LBL).filter(k=>S.f[k]).map(k=>`<button class="chip" data-act="fdel" data-k="${k}">${esc(LBL[k].replace('%',S.f[k]===true?'':S.f[k]))}${ic('x')}</button>`).join('');
+ return `<p class="note" style="margin-top:0">${r.length} ${r.length===1?'anuncio':'anuncios'}</p>${ch?`<div class="chips">${ch}</div>`:''}${grid(r)}`}
+
+V.anuncio=id=>{const l=byId(id);if(!l)return `<section class="band"><div class="wrap empty">Este anuncio ya no está disponible. <a href="#buscar">Volver a buscar</a></div></section>`;
+ track(l,'v');const n=nPics(l),fav=S.yo.favs.includes(l.id),mine=l.uid&&l.uid===S.uid,tel=l.vend.tel,wa=tel?(tel.replace(/\D/g,'').length===9?'51':'')+tel.replace(/\D/g,''):'';
+ const facts=l.cat==='auto'?[[l.anio,'Año'],[fmt(l.km)+' km','Kilometraje'],[l.trans,'Transmisión'],[l.comb,'Combustible']]:l.cat==='terreno'?[[fmt(l.area)+' m²','Área'],[l.uso,'Uso'],[fmt(Math.round(l.precio/(l.area||1)))+(l.moneda==='USD'?' US$':' S/'),'Precio por m²']]:[[fmt(l.area)+' m²','Área'],[l.dorm,'Dormitorios'],[l.banos,'Baños'],[l.cochera,'Cocheras']];
+ const tabla=l.cat==='auto'?[['Marca',l.marca],['Modelo',l.modelo],['Año',l.anio],['Kilometraje',fmt(l.km)+' km'],['Transmisión',l.trans],['Combustible',l.comb]]:l.cat==='terreno'?[['Área',fmt(l.area)+' m²'],['Uso',l.uso]]:[['Tipo',TIPOS[l.tipo]],['Operación',l.op==='venta'?'Venta':'Alquiler'],['Área',fmt(l.area)+' m²'],['Dormitorios',l.dorm],['Baños',l.banos],['Cocheras',l.cochera]];
+ const xs=(XF[l.cat]||[]).filter(([k])=>(l.x||{})[k]!=null&&(l.x||{})[k]!==''&&!(k==='mant'&&!(l.x||{})[k])).map(([k,n])=>[n.replace(/ \(.*\)/,''),k==='mant'?money(l.x[k],'PEN'):k==='antig'?(l.x[k]?l.x[k]+' años':'Estreno'):['techada','frente','fondo'].includes(k)?fmt(l.x[k])+(k==='techada'?' m²':' m'):l.x[k]]);tabla.push(...xs);if(l.cat==='terreno'&&l.x&&l.x.frente&&l.x.fondo)tabla.push(['Medidas',`${fmt(l.x.frente)} × ${fmt(l.x.fondo)} m`]);
+ const inc=(XC[l.cat]||[]).filter(([k])=>(l.c||[]).includes(k)).map(z=>z[1]);
+ const sim=visible().filter(x=>x.id!==l.id&&x.cat===l.cat&&x.op===l.op).sort((a,b)=>Math.abs(usd(a)-usd(l))-Math.abs(usd(b)-usd(l))).slice(0,4);
+ return `<section class="band"><div class="wrap"><p style="margin-top:0"><a href="#buscar">← Volver a resultados</a></p><div class="det"><div>
+ <div class="gal"><div class="track" id="track" tabindex="0" aria-label="Galería de fotos">${Array.from({length:n},(_,i)=>`<div class="slide">${img(l,i)}</div>`).join('')}</div>${n>1?`<button class="gnav p" data-act="gal" data-d="-1" aria-label="Foto anterior">${ic('l')}</button><button class="gnav n" data-act="gal" data-d="1" aria-label="Foto siguiente">${ic('r')}</button>`:''}<span class="bdg gcount" id="gc">1 / ${n}</span><span class="badges" style="left:14px;top:14px">${l.ej?'<span class="bdg">Anuncio de ejemplo</span>':''}${l.estado!=='activo'?`<span class="bdg sold">${l.estado==='vendido'?'Vendido':'Pausado'}</span>`:''}</span></div>
+ ${n>1?`<div class="thumbs">${Array.from({length:n},(_,i)=>`<button data-act="thumb" data-i="${i}" class="${i?'':'on'}" aria-label="Ver foto ${i+1}">${img(l,i)}</button>`).join('')}</div>`:''}
+ <h1 style="margin-top:22px;font-size:clamp(26px,3.4vw,40px)">${esc(l.titulo)}</h1><p class="loc" style="font-size:16px">${ic('pin')}${esc(l.dist?l.dist+', ':'')}${esc(l.dep)} · publicado ${ago(l.creado)}</p>
+ <div class="facts">${facts.map(([v,k])=>`<div class="fact"><b>${esc(v)}</b><span>${k}</span></div>`).join('')}</div>
+ <h2>Descripción</h2><p style="white-space:pre-line">${esc(l.desc)||'Sin descripción.'}</p>
+ <h2 style="margin-top:40px">Ubicación y cómo llegar</h2><div class="map" id="map" data-id="${l.id}" role="img" aria-label="Mapa de ${esc(l.dist||l.dep)}"></div>
+ <div class="route"><div><p style="margin:0 0 6px;font-weight:500">${esc(l.dist?l.dist+', ':'')}${esc(l.dep)}</p><p class="note" style="margin:0">${l.ubic==='aprox'||!isLL(l)?'Ubicación aproximada: el vendedor comparte la dirección exacta cuando le escribes.':esc(l.dir||'Punto marcado por el vendedor.')}</p></div>
+ <label>¿Desde qué distrito sales?<select id="from" data-id="${l.id}">${opts(LOC[l.dep]||[],'','Elige tu distrito')}</select></label>
+ <div><div class="eta" id="eta"></div><p class="note" id="etan" style="margin:2px 0 0">Elige tu distrito y te estimamos distancia y tiempo en auto.</p></div>
+ <div class="go">${goLinks(l,'')}</div></div>
+ <h2>Características</h2>${inc.length?`<ul class="feat">${inc.map(n=>`<li>${ic('check')}${esc(n)}</li>`).join('')}</ul>`:''}<table>${tabla.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>
+ ${l.op==='venta'?`<h2 style="margin-top:28px">Simula tu financiamiento</h2><form class="calc" data-form="calc" data-p="${l.precio}" data-m="${l.moneda}"><div class="two"><label>Cuota inicial (%)<input name="ini" type="number" value="${l.cat==='auto'?20:10}" min="0" max="90"></label><label>Plazo (años)<input name="anos" type="number" value="${l.cat==='auto'?5:20}" min="1" max="30"></label></div><label>Tasa efectiva anual (%)<input name="tea" type="number" step="0.1" value="${l.cat==='auto'?12.5:8.5}"></label><div><span class="note">Cuota mensual aproximada</span><div class="num" id="cuota"></div></div><p class="note" style="margin:0">Referencial, sin seguros ni comisiones. Cada banco fija su tasa.</p></form>`:''}
+ </div><aside class="side">${l.antes>l.precio?`<div><span class="was">${esc(money(l.antes,l.moneda))}</span><span class="off">−${Math.round((1-l.precio/l.antes)*100)}%</span></div>`:''}<span class="price">${pr(l)}</span>${l.neg?'<span class="pill" style="width:max-content">Precio negociable</span>':''}<span class="sub">${esc(price2(l))} · TC ${RATE.toFixed(2)}</span>
+ ${mine?`<div class="warn">Es tu anuncio. Gestiónalo desde <a href="#cuenta" data-act="tab" data-tab="mis">Mis anuncios</a>.</div>`:l.ej?`<div class="warn">Anuncio de ejemplo: no tiene un vendedor real para contactar.</div>`:wa?`<a class="btn wa" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hola, vi tu anuncio "${l.titulo}" en DondeCompro. ¿Sigue disponible?`)}" target="_blank" rel="noopener" data-act="contact" data-id="${l.id}">${ic('msg')}Escribir por WhatsApp</a><button class="btn" data-act="tel" data-id="${l.id}" id="telb">${ic('phone')}Ver teléfono</button>`:'<div class="note">El vendedor no dejó teléfono.</div>'}
+ ${l.video?`<a class="btn" href="${esc(l.video)}" target="_blank" rel="noopener">${ic('play')}Ver video o recorrido</a>`:''}<div class="two"><button class="btn ${fav?'pri':''}" data-act="fav" data-id="${l.id}" aria-pressed="${fav}">${ic('heart')}${fav?'Guardado':'Guardar'}</button><button class="btn" data-act="copy">${ic('link')}Copiar enlace</button></div>
+ <label>Agregar a una lista<select data-act="tolist" data-id="${l.id}">${opts(S.yo.listas.map(x=>[x.id,x.nombre+(x.ids.includes(l.id)?' ✓':'')]),'','Elegir lista…')}<option value="__new">+ Nueva lista…</option></select></label>
+ <label class="cmp" style="padding:0"><input type="checkbox" data-act="cmp" data-id="${l.id}" ${S.comp.includes(l.id)?'checked':''}> Agregar al comparador</label>
+ <hr><div><b>${esc(l.vend.nombre)}</b><div class="note">${esc(l.vend.tipo)}</div>${l.uid?`<button class="btn sm" style="margin-top:8px" data-act="vend" data-uid="${esc(l.uid)}">Ver todos sus anuncios</button>`:''}</div>
+ <button class="btn ghost sm" style="justify-self:start" data-act="report" data-id="${l.id}">${ic('flag')}Reportar este anuncio</button><form class="fs" data-form="report" data-id="${l.id}" hidden style="gap:10px"><label>Motivo<select name="m">${opts(['Parece una estafa','Ya no está disponible','Datos o precio falsos','Fotos que no corresponden','Contenido inapropiado','Otro'])}</select></label><label>Detalle (opcional)<textarea name="t" maxlength="500" style="min-height:80px"></textarea></label><button class="btn sm pri" style="justify-self:start">Enviar reporte</button></form>
+ <p class="note" style="margin:0">Consejo: no adelantes dinero sin ver el ${l.cat==='auto'?'auto y verificar su placa en SUNARP':'inmueble y su partida registral'}.</p></aside></div>
+ ${sim.length?`<h2 style="margin-top:40px">Anuncios parecidos</h2>${grid(sim)}`:''}</div></section>`};
+
+V.nosotros=()=>page('Un solo lugar para las compras que importan',`<p class="lead">DondeCompro junta en un sitio la compra, venta y alquiler de autos, casas, departamentos y terrenos de todo el Perú. Lo hicimos para que comprar algo grande sea tan claro como debería.</p>
+ <h2>Lo que nos importa</h2><ul><li><b>Trato directo.</b> Hablas con el dueño por WhatsApp, sin intermediarios obligatorios.</li><li><b>Sin comisiones.</b> Publicar es gratis y no cobramos un porcentaje de la venta.</li><li><b>Información completa.</b> Filtros de verdad, precios en soles y dólares, mapa y detalles que ayudan a decidir.</li><li><b>Pocos datos personales.</b> Pedimos solo lo necesario y el vendedor decide si muestra su dirección exacta.</li></ul>
+ <h2>Cómo nos sostenemos</h2><p>Por definir: anuncios destacados pagados, planes para inmobiliarias y concesionarios, o publicidad. Ninguna opción cambia que publicar siga siendo gratis para personas.</p><p><a class="btn" href="#contacto">Escríbenos</a></p>`);
+V.ayuda=()=>page('Centro de ayuda',`<p class="lead">Respuestas rápidas para comprar, vender y no caer en estafas.</p>
+ <h2 id="comprar">Comprar o alquilar</h2><div class="faq">${[['¿Cómo busco mejor?','Elige la categoría y usa los filtros de la izquierda: precio en S/ o US$, departamento y distrito, año, kilometraje, carrocería, dormitorios, amoblado, mascotas y más. Guarda la búsqueda para ver luego los anuncios nuevos.'],['¿Para qué sirven las listas y el comparador?','Las listas agrupan anuncios por proyecto, por ejemplo «Depas para mudarnos». El comparador pone hasta 4 anuncios lado a lado con precio, área, precio por m² y más.'],['¿Cómo llego a ver el auto o el inmueble?','En la ficha está el mapa y los botones para ir con Google Maps o Waze. Si el vendedor solo muestra el distrito, pídele la dirección por WhatsApp.']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+ <h2 id="vender">Vender o alquilar</h2><div class="faq">${[['¿Qué fotos funcionan mejor?','De día y con luz natural, horizontales y ordenadas: fachada o vista frontal primero, luego interiores o el tablero, baños, cocina, motor y detalles. Evita fotos con personas o placas visibles.'],['¿Cómo pongo un buen precio?','Busca anuncios parecidos en tu zona y compáralos en el comparador. Si bajas el precio, llena «Precio anterior» y tu anuncio mostrará la rebaja.'],['¿Qué veo en Mi panel?','Tus anuncios con vistas, contactos por WhatsApp y cuántos lo guardaron; tus ventas cerradas con el precio final y tu perfil de vendedor.']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+ <h2 id="seguridad">Compra segura</h2><ul><li><b>Autos:</b> consulta la placa en el servicio de Consulta Vehicular de SUNARP para ver el titular y si tiene cargas o gravámenes. Revisa SOAT y revisión técnica, y haz una inspección mecánica.</li><li><b>Inmuebles y terrenos:</b> pide el número de partida registral y solicita a SUNARP un certificado de gravamen y la copia literal. Verifica que quien vende sea el propietario inscrito.</li><li><b>Pagos:</b> nunca adelantes dinero para «separar» algo que no has visto. Paga por transferencia y firma la compraventa ante notario.</li><li><b>Señales de alerta:</b> precio muy bajo, apuro, excusas para no mostrar el bien o pedidos de pago a terceros.</li></ul>
+ <p>¿Algo te parece sospechoso? Repórtalo desde la ficha del anuncio o <a href="#contacto">escríbenos</a>.</p>`);
+V.contacto=()=>page('Contacto',`<p class="lead">Cuéntanos tu duda, una sugerencia o un problema con un anuncio. Respondemos por el medio que nos dejes.</p>
+ ${S.db&&S.uid?'':'<p class="warn">Muy pronto podrás enviar este formulario desde aquí.</p>'}
+ <form class="form" data-form="contacto" style="max-width:560px"><div class="two"><label>Nombre *<input name="n" maxlength="60" required></label><label>Correo o WhatsApp *<input name="r" maxlength="80" required></label></div>
+ <label>Motivo<select name="m">${opts(['Duda sobre un anuncio','Problema con mi cuenta o panel','Sugerencia','Inmobiliaria o concesionario','Prensa','Otro'])}</select></label><label>Mensaje *<textarea name="t" maxlength="1500" required></textarea></label>
+ <div><button class="btn pri" ${S.db&&S.uid?'':'disabled'}>Enviar mensaje</button></div></form>`);
+V.reclamaciones=()=>page('Libro de reclamaciones',`<p class="lead">Conforme al Código de Protección y Defensa del Consumidor (Ley N.° 29571), puedes registrar aquí un reclamo o una queja.</p>${DRAFT}
+ <p class="note"><b>Reclamo:</b> disconformidad con un servicio. <b>Queja:</b> malestar por la atención recibida, no relacionado con el servicio. Responderemos dentro del plazo legal al correo que indiques.</p>
+ ${S.db&&S.uid?'':'<p class="warn">Muy pronto podrás registrar la hoja desde aquí.</p>'}
+ <form class="form" data-form="reclamo" style="max-width:640px;gap:22px"><fieldset class="fs"><legend>Tus datos</legend><div class="two"><label>Nombre completo *<input name="n" maxlength="80" required></label><label>DNI o CE *<input name="doc" maxlength="12" required></label><label>Correo *<input name="e" type="email" maxlength="80" required></label><label>Teléfono<input name="tel" type="tel" maxlength="15"></label></div><label>Domicilio<input name="dom" maxlength="120"></label></fieldset>
+ <fieldset class="fs"><legend>Detalle</legend><div class="chipset"><label class="cmp"><input type="radio" name="tipo" value="Reclamo" checked> Reclamo</label><label class="cmp"><input type="radio" name="tipo" value="Queja"> Queja</label></div><label>¿Qué pasó? *<textarea name="det" maxlength="2000" required></textarea></label><label>¿Qué pides? *<textarea name="ped" maxlength="1000" required style="min-height:90px"></textarea></label></fieldset>
+ <div><button class="btn pri" ${S.db&&S.uid?'':'disabled'}>Registrar hoja de reclamación</button></div></form>`);
+V.terminos=()=>page('Términos y condiciones',DRAFT+`<p>Última actualización: diciembre de 2026.</p><h2>Qué es DondeCompro</h2><p>DondeCompro es una plataforma de anuncios clasificados que conecta a personas y empresas que compran, venden o alquilan autos e inmuebles en el Perú. DondeCompro no es parte de las operaciones entre usuarios, no recibe pagos por ellas ni garantiza los bienes anunciados.</p>
+ <h2>Publicar anuncios</h2><ul><li>Solo puedes anunciar bienes que te pertenecen o que estás autorizado a ofrecer.</li><li>La información, el precio y las fotos deben ser reales y corresponder al bien.</li><li>Está prohibido anunciar bienes robados, con documentación falsa o actividades ilegales, y publicar contenido ofensivo o datos de terceros sin su permiso.</li><li>Podemos retirar anuncios que incumplan estas reglas o que otros usuarios reporten con fundamento.</li></ul>
+ <h2>Responsabilidad de los usuarios</h2><p>Cada usuario verifica por su cuenta el estado del bien, su situación registral y la identidad de la otra parte antes de pagar. Recomendamos formalizar las operaciones ante notario.</p><h2>Cambios</h2><p>Podemos actualizar estos términos; publicaremos la fecha de la última versión en esta página.</p>`);
+V.privacidad=()=>page('Política de privacidad',DRAFT+`<p>Tratamos tus datos personales conforme a la Ley N.° 29733, Ley de Protección de Datos Personales, y su reglamento.</p>
+ <h2>Qué datos usamos</h2><ul><li>De quien publica: nombre visible, número de WhatsApp, tipo de vendedor y la ubicación que elija mostrar.</li><li>De quien navega: favoritos, listas y búsquedas guardadas, que solo ve su titular.</li><li>Estadísticas de cada anuncio (vistas, contactos y favoritos), que se muestran al vendedor como totales.</li></ul>
+ <h2>Para qué</h2><p>Para mostrar los anuncios, permitir el contacto entre usuarios, generar estadísticas para el vendedor y atender reportes, mensajes y reclamos. No vendemos tus datos.</p>
+ <h2>Tus derechos</h2><p>Puedes pedir acceso, rectificación, cancelación u oposición al tratamiento de tus datos desde <a href="#contacto">Contacto</a>. Si no quedas conforme, puedes acudir a la Autoridad Nacional de Protección de Datos Personales.</p>`);
+V.vendedor=()=>{const ls=visible().filter(l=>l.uid&&l.uid===S.vend);const v=ls[0]?ls[0].vend:{nombre:'Vendedor',tipo:''};return `<section class="band"><div class="wrap"><p style="margin-top:0"><a href="#buscar">← Volver</a></p><h1>${esc(v.nombre)}</h1><p class="note">${esc(v.tipo)} · ${ls.length} anuncios activos</p>${grid(ls)}</div></section>`};
+
+V.publicar=()=>{const e=S.edit?S.mine.items.find(x=>x.id===S.edit):null;const p=S.mine.perfil||{};
+ if(!S.form)S.form=e?JSON.parse(JSON.stringify(e)):{cat:'auto',op:'venta',moneda:'USD',fotos:[],dep:'Lima',tipo:'depa'};const d=S.form;
+ const can=!!(S.db&&S.uid),cat=d.cat,b=(k,v,l)=>`<button type="button" data-act="pset" data-k="${k}" data-v="${v}" class="${d[k]===v?'on':''}">${l}</button>`;
+ return `<section class="band"><div class="wrap"><h1>${e?'Editar anuncio':'Publica tu anuncio'}</h1><p class="note" style="margin-top:-6px">Gratis. Los compradores te escriben directo a tu WhatsApp.</p>
+ ${can?'':'<p class="warn">Muy pronto podrás publicar y guardar anuncios desde aquí. Puedes ver cómo queda el formulario, pero aún no se guardará.</p>'}
+ <div class="pub"><form class="form" data-form="pub" novalidate>
+ <fieldset class="fs"><legend>¿Qué publicas?</legend><div class="chipset">${b('cat','auto','Auto')}${b('cat','inmueble','Inmueble')}${b('cat','terreno','Terreno')}</div>
+ ${cat==='inmueble'?`<div class="chipset">${b('op','venta','Venta')}${b('op','alquiler','Alquiler')}</div><label>Tipo de inmueble<select name="tipo">${opts(Object.entries(TIPOS),d.tipo)}</select></label>`:''}</fieldset>
+ <fieldset class="fs"><legend>Datos principales</legend><label>Título del anuncio *<input name="titulo" maxlength="90" required value="${esc(d.titulo||'')}" placeholder="${cat==='auto'?'ej. Toyota Yaris 2020 automático':'ej. Depa de 2 dormitorios con balcón'}"></label>
+ <div class="two"><label>Precio *<input name="precio" type="number" inputmode="numeric" min="1" required value="${esc(d.precio||'')}"></label><label>Moneda<select name="moneda">${opts([['USD','Dólares (US$)'],['PEN','Soles (S/)']],d.moneda)}</select></label></div>
+ ${cat==='auto'?`<div class="two"><label>Marca *<select name="marca">${opts(MARCAS,d.marca,'Elegir…')}</select></label><label>Modelo *<input name="modelo" value="${esc(d.modelo||'')}"></label><label>Año *<input name="anio" type="number" inputmode="numeric" value="${esc(d.anio||'')}"></label><label>Kilometraje *<input name="km" type="number" inputmode="numeric" value="${esc(d.km??'')}"></label><label>Transmisión<select name="trans">${opts(['Automática','Mecánica'],d.trans)}</select></label><label>Combustible<select name="comb">${opts(['Gasolina','Diésel','GLP','GNV','Híbrido','Eléctrico'],d.comb)}</select></label></div>`:
+ cat==='inmueble'?`<div class="two"><label>Área (m²) *<input name="area" type="number" inputmode="numeric" value="${esc(d.area||'')}"></label><label>Dormitorios<input name="dorm" type="number" inputmode="numeric" value="${esc(d.dorm??'')}"></label><label>Baños<input name="banos" type="number" inputmode="numeric" value="${esc(d.banos??'')}"></label><label>Cocheras<input name="cochera" type="number" inputmode="numeric" value="${esc(d.cochera??'')}"></label></div>`:
+ `<div class="two"><label>Área (m²) *<input name="area" type="number" inputmode="numeric" value="${esc(d.area||'')}"></label><label>Uso<select name="uso">${opts(['Residencial','Comercial','Agrícola','Industrial','Playa / campo'],d.uso)}</select></label></div>`}</fieldset>
+ <fieldset class="fs"><legend>Ubicación</legend><div class="two"><label>Departamento *<select name="dep">${opts(Object.keys(LOC),d.dep)}</select></label>${LOC[d.dep]&&LOC[d.dep].length?`<label>Distrito<select name="dist">${opts(LOC[d.dep],d.dist,'Elegir…')}</select></label>`:`<label>Ciudad o distrito<input name="dist" value="${esc(d.dist||'')}"></label>`}</div>
+ <label>Dirección o referencia<input name="dir" maxlength="160" value="${esc(d.dir||'')}" placeholder="ej. Av. Larco cuadra 5, frente al parque"></label>
+ <label>Enlace de Google Maps (opcional)<input name="gmap" inputmode="url" value="${esc(d.gmap||'')}" placeholder="Pega el enlace de la ubicación"></label>
+ <p class="note" style="margin:-4px 0 0" id="llnote">${isLL(d)?'Punto marcado. Toca otro lugar del mapa para moverlo.':'O toca el mapa para marcar el punto exacto.'}</p>
+ <div class="map pick" id="pmap" aria-label="Mapa para marcar la ubicación"></div>
+ <label>Qué ven los compradores<select name="ubic">${opts([['exacta','El punto exacto y la dirección'],['aprox','Solo el distrito (más privado)']],d.ubic||'exacta')}</select></label></fieldset>
+ <fieldset class="fs"><legend>Detalles extra</legend><p class="note" style="margin:-8px 0 0">Opcionales, pero los anuncios completos reciben más mensajes.</p><div class="two">${(XF[cat]||[]).map(([k,n,t,o])=>`<label>${n}${t==='sel'?`<select name="x_${k}">${opts(o,(d.x||{})[k],'—')}</select>`:`<input name="x_${k}" ${t==='num'?'type="number" inputmode="numeric" min="0"':'maxlength="40"'} value="${esc((d.x||{})[k]??'')}">`}</label>`).join('')}</div>
+ <div class="xchk">${(XC[cat]||[]).map(([k,n])=>`<label><input type="checkbox" name="c_${k}" ${(d.c||[]).includes(k)?'checked':''}>${n}</label>`).join('')}</div>
+ <div class="two"><label>Precio anterior (si lo rebajaste)<input name="antes" type="number" inputmode="numeric" min="0" value="${esc(d.antes||'')}"></label><label>Video o recorrido virtual<input name="video" inputmode="url" placeholder="https://…" value="${esc(d.video||'')}"></label></div>
+ <label class="cmp"><input type="checkbox" name="neg" ${d.neg?'checked':''}> Precio negociable</label></fieldset>
+ <fieldset class="fs"><legend>Fotos</legend><p class="note" style="margin:0">Hasta 10 fotos. La primera será la portada. Las reducimos automáticamente para que carguen rápido.</p><div class="ups" id="ups">${upsHTML()}</div><input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden></fieldset>
+ <fieldset class="fs"><legend>Descripción</legend><textarea name="desc" maxlength="3000" placeholder="Cuenta el estado, lo que incluye y por qué vale la pena.">${esc(d.desc||'')}</textarea></fieldset>
+ <fieldset class="fs"><legend>Tus datos de contacto</legend><div class="two"><label>Nombre visible *<input name="pnombre" value="${esc(p.nombre||'')}"></label><label>WhatsApp *<input name="ptel" type="tel" inputmode="tel" placeholder="987 654 321" value="${esc(p.tel||'')}"></label></div><label>Eres<select name="ptipo">${opts(['Particular','Inmobiliaria','Concesionario','Corredor'],p.tipo||'Particular')}</select></label><p class="note" style="margin:0">Se usan en todos tus anuncios. Puedes cambiarlos en Mi panel → Perfil de vendedor.</p></fieldset>
+ <p id="perr" class="warn" hidden></p><div class="inline"><button class="btn acc" ${can?'':'disabled'}>${e?'Guardar cambios':'Publicar anuncio'}</button><a class="btn" href="#cuenta" data-act="cancel">Cancelar</a></div></form>
+ <aside class="pubprev side"><b>Vista previa</b><div id="prev">${card(prevItem())}</div></aside></div></div></section>`};
+const prevItem=()=>{const d=S.form||{};return Object.assign({id:'preview',titulo:d.titulo||'Tu título aquí',precio:+d.precio||0,estado:'activo',creado:Date.now(),fotos:d.fotos||[],vend:{}},d,{titulo:d.titulo||'Tu título aquí',precio:+d.precio||0,dorm:+d.dorm||0,banos:+d.banos||0,area:+d.area||0,km:+d.km||0,anio:+d.anio||''})};
+const upsHTML=()=>(S.form.fotos||[]).map((id,i)=>`<div class="up"><img src="/_blob/${encodeURIComponent(id)}" alt="Foto ${i+1}"><button type="button" data-act="rmfoto" data-i="${i}" aria-label="Quitar foto">${ic('x')}</button></div>`).join('')+((S.form.fotos||[]).length<10?`<button type="button" class="drop" data-act="addfoto">${S.assets?ic('camera')+'Agregar fotos':'Fotos no disponibles en esta vista'}</button>`:'');
+
+/* ---------- cuenta ---------- */
+const MENU0=[['Panel de vendedor',[['mis','Mis anuncios'],['ventas','Ventas cerradas'],['perfil','Perfil de vendedor']]],['Panel de comprador',[['favs','Favoritos'],['listas','Mis listas'],['busq','Búsquedas guardadas']]]];
+const menu=()=>S.owner?[...MENU0,['Administración',[['bandeja','Bandeja del sitio']]]]:MENU0;
+V.cuenta=()=>{const gv=['mis','ventas','perfil'].includes(S.tab)?'v':'c';return `<section class="band"><div class="wrap"><h1>Mi panel</h1><div class="seg" role="tablist" style="margin-bottom:28px"><button role="tab" data-act="tab" data-tab="mis" class="${gv==='v'?'on':''}" aria-selected="${gv==='v'}">Vendo</button><button role="tab" data-act="tab" data-tab="favs" class="${gv==='c'?'on':''}" aria-selected="${gv==='c'}">Compro</button></div>${S.uid?'':'<p class="warn">Muy pronto podrás guardar tus anuncios, favoritos y listas en tu cuenta. Por ahora se guardan solo en este navegador.</p>'}<div class="acct"><nav class="menu" data-g="${gv}" aria-label="Secciones de mi panel">${menu().map(([g,it],gi)=>`<b>${g}</b>`+it.map(([k,n])=>`<button data-g="${gi?'c':'v'}" data-act="tab" data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')).join('')}<button data-g="c" data-act="go" data-h="comparar">Comparador (${S.comp.length})</button></nav><div id="pane">${(P[S.tab]||P.mis)()}</div></div></div></section>`};
+const P={};
+P.mis=()=>{const it=S.mine.items,ac=it.filter(x=>x.estado==='activo'),st=S.stats||{},sum=k=>it.reduce((a,x)=>a+((st[x.id]||{})[k]||0),0);
+ return `<div class="rhead"><h2 style="margin:0">Mis anuncios</h2><a class="btn acc sm" href="#publicar" data-act="nuevo">${ic('plus')}Nuevo anuncio</a></div>
+ <div class="stats"><div class="stat1"><b>${ac.length}</b><span>Activos</span></div><div class="stat1"><b>${S.stats?sum('v'):'…'}</b><span>Personas que los vieron</span></div><div class="stat1"><b>${S.stats?sum('c'):'…'}</b><span>Contactos por WhatsApp</span></div><div class="stat1"><b>${S.stats?sum('f'):'…'}</b><span>Lo guardaron en favoritos</span></div></div>
+ ${it.length?`<div class="rows">${[...it].sort(SORT.rec).map(l=>{const s=st[l.id]||{};return `<div class="row"><a class="cimg" href="#a-${l.id}">${img(l)}</a><div><b>${esc(l.titulo)}</b><div class="price" style="font-size:17px">${esc(price(l))}</div><div class="meta"><span class="pill ${l.estado}">${l.estado}</span><span>${s.v??'–'} vistas</span><span>${s.c??'–'} contactos</span><span>${s.f??'–'} favoritos</span><span>${ago(l.creado)}</span></div></div>
+ <div class="acts"><button class="btn sm" data-act="editar" data-id="${l.id}">Editar</button>${l.estado==='vendido'?`<button class="btn sm" data-act="estado" data-id="${l.id}" data-v="activo">Reactivar</button>`:`<button class="btn sm" data-act="estado" data-id="${l.id}" data-v="${l.estado==='activo'?'pausado':'activo'}">${l.estado==='activo'?'Pausar':'Activar'}</button><button class="btn sm" data-act="vendido" data-id="${l.id}">Marcar ${l.op==='alquiler'?'alquilado':'vendido'}</button>`}<button class="btn sm" data-act="borrar" data-id="${l.id}">Eliminar</button></div>
+ <form class="inline" data-form="sold" data-id="${l.id}" hidden style="grid-column:1/-1"><label>Precio final (${l.moneda==='USD'?'US$':'S/'})<input name="pf" type="number" value="${l.precio}"></label><button class="btn sm pri">Confirmar</button></form></div>`}).join('')}</div>`:`<div class="empty">Aún no publicas nada. <a href="#publicar" data-act="nuevo">Publica tu primer anuncio</a>.</div>`}`};
+P.ventas=()=>{const v=S.mine.items.filter(x=>x.estado==='vendido');const tot=m=>v.filter(x=>x.moneda===m).reduce((a,x)=>a+((x.vendido&&x.vendido.precio)||x.precio),0);
+ return `<h2>Ventas cerradas</h2><div class="stats"><div class="stat1"><b>${v.length}</b><span>Cerradas</span></div><div class="stat1"><b>${money(tot('USD'),'USD')}</b><span>En dólares</span></div><div class="stat1"><b>${money(tot('PEN'),'PEN')}</b><span>En soles</span></div><div class="stat1"><b>${money(tot('USD')+tot('PEN')/RATE,'USD')}</b><span>Total equivalente</span></div></div>
+ ${v.length?`<div class="scroll"><table class="stack"><thead><tr><th>Anuncio</th><th>Publicado</th><th style="text-align:right">Precio pedido</th><th style="text-align:right">Precio final</th><th>Fecha</th></tr></thead><tbody>${v.map(l=>`<tr><td><a href="#a-${l.id}">${esc(l.titulo)}</a></td><td>${new Date(l.creado).toLocaleDateString('es-PE')}</td><td style="text-align:right;white-space:nowrap">${esc(price(l))}</td><td style="text-align:right;white-space:nowrap">${l.vendido?money(l.vendido.precio,l.moneda):'–'}</td><td>${l.vendido&&l.vendido.fecha?new Date(l.vendido.fecha).toLocaleDateString('es-PE'):'–'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Cuando marques un anuncio como vendido o alquilado aparecerá aquí.</div>'}`};
+P.perfil=()=>{const p=S.mine.perfil||{};return `<h2>Perfil de vendedor</h2><form class="form" data-form="perfil" style="max-width:520px"><label>Nombre visible<input name="nombre" value="${esc(p.nombre||'')}"></label><label>WhatsApp<input name="tel" type="tel" inputmode="tel" value="${esc(p.tel||'')}" placeholder="987 654 321"></label><label>Eres<select name="tipo">${opts(['Particular','Inmobiliaria','Concesionario','Corredor'],p.tipo||'Particular')}</select></label><div><button class="btn pri" ${S.db&&S.uid?'':'disabled'}>Guardar perfil</button></div></form>`};
+P.bandeja=()=>{if(!S.owner)return '<div class="empty">Solo el dueño del sitio ve esta bandeja.</div>';loadInbox();const B=S.inbox;if(!B)return '<h2>Bandeja del sitio</h2><p class="muted">Cargando…</p>';
+ const sec=(t,arr,fn)=>`<h3 style="font:600 20px var(--fd);margin:28px 0 12px">${t} <span class="note">(${arr.length})</span></h3>${arr.length?`<div class="inbox">${arr.map(fn).join('')}</div>`:'<p class="note">Nada por ahora.</p>'}`;const d=v=>new Date(v.t0||0).toLocaleString('es-PE');
+ return `<h2>Bandeja del sitio</h2>${sec('Reclamaciones',B.reclamos,v=>`<article><h4>${esc(v.cod)} · ${esc(v.tipo)} · ${esc(v.n)}</h4><p class="note">${esc(d(v))} · DNI/CE ${esc(v.doc)} · ${esc(v.e)} ${esc(v.tel)}</p><p>${esc(v.det)}</p><p><b>Pide:</b> ${esc(v.ped)}</p></article>`)}${sec('Anuncios reportados',B.reportes,v=>`<article><h4><a href="#a-${esc(v.aid)}">${esc((byId(v.aid)||{}).titulo||v.aid)}</a> · ${esc(v.m)}</h4><p class="note">${esc(d(v))}</p>${v.t?`<p>${esc(v.t)}</p>`:''}</article>`)}${sec('Mensajes',B.mensajes,v=>`<article><h4>${esc(v.n)} · ${esc(v.m)}</h4><p class="note">${esc(d(v))} · ${esc(v.r)}</p><p>${esc(v.t)}</p></article>`)}`};
+async function loadInbox(){if(S.inboxBusy||!S.db)return;S.inboxBusy=true;const o={};for(const c of['reclamos','reportes','mensajes']){try{const q=await S.db.collection(c).get();o[c]=q.docs.flatMap(x=>{const v=x.data()||{};return Array.isArray(v.items)?v.items.filter(i=>i&&typeof i==='object'):[]}).sort((a,b)=>(b.t0||0)-(a.t0||0))}catch(e){o[c]=[]}}S.inbox=o;if(route()[0]==='cuenta'&&S.tab==='bandeja')$('#pane').innerHTML=P.bandeja();setTimeout(()=>{S.inboxBusy=false},20000)}
+P.favs=()=>`<h2>Favoritos</h2>${grid(S.yo.favs.map(byId).filter(Boolean),'Aún no guardas anuncios. Toca el corazón de cualquier anuncio para tenerlo aquí.')}`;
+P.listas=()=>`<h2>Mis listas</h2><p class="note" style="margin-top:-8px">Agrupa anuncios por proyecto, por ejemplo «Depas para mudarnos» o «Autos para la familia».</p><form class="inline" data-form="nlista" style="margin-bottom:20px"><label style="flex:1;min-width:200px">Nueva lista<input name="n" maxlength="40" placeholder="Nombre de la lista"></label><button class="btn pri">Crear</button></form>
+ ${S.yo.listas.length?S.yo.listas.map(x=>`<div style="margin-bottom:28px"><div class="rhead"><label style="flex:1;max-width:420px">Nombre de la lista<input class="lname" data-l="${x.id}" maxlength="40" value="${esc(x.nombre)}"></label><span class="note">${x.ids.length} ${x.ids.length===1?'anuncio':'anuncios'}</span><button class="btn sm" data-act="rmlista" data-id="${x.id}">Eliminar lista</button></div>${x.ids.length?`<div class="grid">${x.ids.map(byId).filter(Boolean).map(l=>card(l).replace('</article>',`<button class="btn sm" style="margin:0 14px 12px" data-act="outlist" data-l="${x.id}" data-id="${l.id}">Quitar de la lista</button></article>`)).join('')}</div>`:'<div class="empty">Vacía. Agrega anuncios desde su ficha.</div>'}</div>`).join(''):'<div class="empty">Todavía no tienes listas.</div>'}`;
+P.busq=()=>`<h2>Búsquedas guardadas</h2>${S.yo.busq.length?`<div class="rows">${S.yo.busq.map(b=>{const r=results(b.f),nu=r.filter(l=>l.creado>b.t).length;return `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(b.n)}</b><div class="meta"><span>${r.length} resultados</span>${nu?`<span class="pill activo">${nu} nuevos desde que la guardaste</span>`:''}</div></div><div class="acts"><button class="btn sm pri" data-act="runsearch" data-id="${b.id}">Ver</button><button class="btn sm" data-act="rmsearch" data-id="${b.id}">Eliminar</button></div></div>`}).join('')}</div>`:'<div class="empty">Desde los resultados usa «Guardar búsqueda» y aquí verás cuántos anuncios nuevos aparecen.</div>'}`;
+
+V.comparar=()=>{const ls0=S.comp.map(byId).filter(Boolean),g=grp(ls0[0]),ls=ls0.filter(l=>grp(l)===g);if(!ls.length)return `<section class="band"><div class="wrap"><h1>Comparador</h1><div class="empty">Marca «Comparar» en hasta 4 anuncios del mismo tipo (autos, inmuebles en venta, alquileres o terrenos) para verlos lado a lado.</div></div></section>`;
+ const X=(l,k)=>(l.x||{})[k],Xv=(l,k)=>X(l,k)!=null&&X(l,k)!==''?esc(X(l,k)):'–',has=(l,k)=>(l.c||[]).includes(k)?'Sí':'No',ppm=l=>l.area?money(Math.round(usd(l)/l.area),'USD'):'–';
+ const r0=[['Precio',l=>esc(price(l))],['Equivale a',l=>esc(price2(l))],['Ubicación',l=>esc((l.dist?l.dist+', ':'')+l.dep)]];
+ const per={auto:[['Marca y modelo',l=>esc(l.marca+' '+l.modelo)],['Año',l=>l.anio||'–'],['Kilometraje',l=>fmt(l.km)+' km'],['Transmisión',l=>esc(l.trans||'–')],['Combustible',l=>esc(l.comb||'–')],['Carrocería',l=>Xv(l,'carr')],['Tracción',l=>Xv(l,'trac')],['Color',l=>Xv(l,'color')],['Número de dueños',l=>Xv(l,'duenos')],['SOAT vigente',l=>has(l,'soat')],['Acepta permuta',l=>has(l,'permuta')]],
+  inmueble:[['Tipo',l=>esc(TIPOS[l.tipo]||'–')],['Área',l=>fmt(l.area)+' m²'],['Precio por m²',ppm],['Dormitorios',l=>l.dorm],['Baños',l=>l.banos],['Cocheras',l=>l.cochera],['Antigüedad',l=>X(l,'antig')==null?'–':X(l,'antig')?X(l,'antig')+' años':'Estreno'],['Piso',l=>Xv(l,'piso')],['Mantenimiento',l=>X(l,'mant')?money(X(l,'mant'),'PEN'):'–'],['Amoblado',l=>has(l,'amob')],['Acepta mascotas',l=>has(l,'masc')],['Ascensor',l=>has(l,'asc')]],
+  terreno:[['Área',l=>fmt(l.area)+' m²'],['Precio por m²',ppm],['Uso',l=>esc(l.uso||'–')],['Medidas',l=>X(l,'frente')&&X(l,'fondo')?`${fmt(X(l,'frente'))} × ${fmt(X(l,'fondo'))} m`:'–'],['Zonificación',l=>Xv(l,'zonif')],['Agua',l=>has(l,'agua')],['Luz',l=>has(l,'luz')],['Inscrito en SUNARP',l=>has(l,'sunarp')]]};
+ const rows=[...r0,...(per[ls[0].cat]||[]),['Publicado',l=>ago(l.creado)]];
+ return `<section class="band"><div class="wrap"><h1>Comparador de ${GRPN[g]||'anuncios'}</h1>${ls.length<ls0.length?'<p class="note">Quitamos los anuncios de otro tipo: solo se comparan anuncios del mismo tipo.</p>':''}<div class="scroll"><table class="ctab" style="min-width:${ls.length*220+150}px"><colgroup><col style="width:150px">${ls.map(()=>'<col>').join('')}</colgroup><thead><tr><th></th>${ls.map(l=>`<th><a href="#a-${l.id}" class="cimg" style="border-radius:10px;overflow:hidden">${img(l)}</a><a href="#a-${l.id}" style="color:var(--ink);display:block;margin-top:6px">${esc(l.titulo)}</a><button class="btn sm" style="margin-top:6px" data-act="cmprm" data-id="${l.id}">Quitar</button></th>`).join('')}</tr></thead><tbody>${rows.map(([k,fn])=>`<tr><th>${k}</th>${ls.map(l=>`<td>${fn(l)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>`};
+
+/* ---------- mapa ---------- */
+const GEO={},ALIAS={'pueblo libre':'magdalena vieja','cercado de lima':'lima','pucallpa':'callaria'};
+function geo(dep){const k=norm(dep||'');if(!k)return Promise.resolve(null);if(!(k in GEO))GEO[k]=fetch('geo/'+k.replace(/\s+/g,'-')+'.json').then(r=>r.ok?r.json():null).then(g=>{if(g)g.forEach(f=>{let a=[1e9,1e9,-1e9,-1e9];f.r.forEach(r=>r.forEach(([x,y])=>{a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]}));f.b=a});return g}).catch(()=>null);return GEO[k]}
+const PREF=['lima','callao','arequipa','trujillo','piura','chiclayo','cusco','ica','huancayo','santa','huaraz','cajamarca','puno','san roman','tacna','maynas','san martin','moyobamba','coronel portillo','chincha','pisco','sullana','talara','urubamba'];
+const findD=(g,dist)=>{if(!g||!dist)return null;const k=ALIAS[norm(dist)]||norm(dist),c=g.filter(f=>f.d===k);return c.find(f=>PREF.includes(f.p))||c[0]||null};
+let BASE;const base=()=>BASE||(BASE=fetch('geo/peru.json').then(r=>r.ok?r.json():[]).catch(()=>[]));
+const dname=(f,dep)=>{const hit=(LOC[dep]||[]).find(x=>(ALIAS[norm(x)]||norm(x))===f.d);return hit||f.d.replace(/\b\w/g,c=>c.toUpperCase())};
+function parseLL(u){const m=String(u).match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/)||String(u).match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/)||String(u).match(/[?&](?:q|query|ll|destination)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/)||String(u).match(/^\s*(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)\s*$/);if(!m)return null;const a=+m[1],b=+m[2];return okLat(a)&&okLng(b)?[a,b]:null}
+const hav=(a,b)=>{const r=Math.PI/180,dl=(b[1]-a[1])*r,dg=(b[0]-a[0])*r,x=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+function goLinks(l,from){const exact=isLL(l)&&l.ubic!=='aprox',place=`${l.dist?l.dist+', ':''}${l.dep}, Perú`,dest=exact?`${l.lat},${l.lng}`:encodeURIComponent(place),org=from?'&origin='+encodeURIComponent(`${from}, ${l.dep}, Perú`):'';
+ const g=m=>`https://www.google.com/maps/dir/?api=1&destination=${dest}${org}&travelmode=${m}`,wz=exact?`https://waze.com/ul?ll=${l.lat},${l.lng}&navigate=yes`:`https://waze.com/ul?q=${encodeURIComponent(place)}&navigate=yes`;
+ return `<a class="btn pri" href="${g('driving')}" target="_blank" rel="noopener">${ic('nav')}Cómo llegar con Google Maps</a><a class="btn" href="${wz}" target="_blank" rel="noopener">Ir con Waze</a><a class="lnk" href="${g('transit')}" target="_blank" rel="noopener">En transporte público</a><a class="lnk" href="${g('walking')}" target="_blank" rel="noopener">A pie</a>`}
+async function eta(sel){const l=byId(sel.dataset.id);if(!l)return;document.querySelector('.go').innerHTML=goLinks(l,sel.value);const e=$('#eta'),n=$('#etan');if(!sel.value){e.textContent='';n.textContent='Elige tu distrito y te estimamos distancia y tiempo en auto.';return}
+ const g=await geo(l.dep),o=findD(g,sel.value),t=findD(g,l.dist);const to=isLL(l)&&l.ubic!=='aprox'?[l.lng,l.lat]:t&&t.c;if(!o||!to){e.textContent='';n.textContent='No pudimos estimar esa ruta; usa Google Maps o Waze.';return}
+ const km=Math.max(.5,hav(o.c,to)*1.35),v=km<35?22:55,mi=Math.round(km/v*60);e.textContent=`≈ ${km<10?km.toFixed(1):Math.round(km)} km · ${Math.max(5,Math.round(mi*.8/5)*5)}–${Math.max(10,Math.round(mi*1.25/5)*5)} min en auto`;n.textContent=`Estimado desde el centro de ${sel.value}. Google Maps y Waze te dan la ruta exacta con el tráfico del momento.`}
+const mapRO=new ResizeObserver(es=>es.forEach(e=>drawMap(e.target)));
+function redrawP(msg){const el=$('#pmap');if(el)drawMap(el);const n=$('#llnote');if(n)n.textContent=msg||(isLL(S.form||{})?'Punto marcado. Toca otro lugar del mapa para moverlo.':'O toca el mapa para marcar el punto exacto.')}
+async function drawMap(el){const pick=el.id==='pmap',l=pick?S.form:byId(el.dataset.id);const W=el.clientWidth,H=el.clientHeight;if(!l||!W||!H)return;
+ if(!l.dep){el.innerHTML='<p class="mapmsg">Elige el departamento y el distrito.</p>';return}
+ let g=await geo(l.dep);if(!g){el.innerHTML='<p class="mapmsg">No pudimos cargar el mapa de esta zona.</p>';return}
+ const t=findD(g,l.dist),nd=norm(l.dep);let set=g;if((nd==='lima'||nd==='callao')){const o=await geo(nd==='lima'?'Callao':'Lima');if(o)set=g.concat(o)}
+ const showPin=isLL(l)&&(pick||l.ubic!=='aprox');let b;
+ if(t){const cx=(t.b[0]+t.b[2])/2,cy=(t.b[1]+t.b[3])/2,sp=Math.max(t.b[2]-t.b[0],t.b[3]-t.b[1],.035)*1.5;b=[cx-sp,cy-sp,cx+sp,cy+sp]}else{const ps=set.map(f=>f.b);b=[Math.min(...ps.map(x=>x[0])),Math.min(...ps.map(x=>x[1])),Math.max(...ps.map(x=>x[2])),Math.max(...ps.map(x=>x[3]))]}
+ const kx=Math.cos((b[1]+b[3])/2*Math.PI/180),s=Math.min(W/((b[2]-b[0])*kx),H/(b[3]-b[1])),ox=(W-(b[2]-b[0])*kx*s)/2,oy=(H-(b[3]-b[1])*s)/2;
+ const X=x=>ox+(x-b[0])*kx*s,Y=y=>oy+(b[3]-y)*s;const pad=.5/s*Math.max(W,H);
+ const vis=set.filter(f=>f.b[2]>b[0]-pad&&f.b[0]<b[2]+pad&&f.b[3]>b[1]-pad&&f.b[1]<b[3]+pad);
+ const bs=await base();let svg=bs.map(r=>`<path class="base" d="M${r.map(([x,y])=>X(x).toFixed(1)+' '+Y(y).toFixed(1)).join('L')}Z"/>`).join('')+vis.map(f=>`<path class="land${f===t?' t':''}" d="${f.r.map(r=>'M'+r.map(([x,y])=>X(x).toFixed(1)+' '+Y(y).toFixed(1)).join('L')+'Z').join('')}"><title>${esc(dname(f,l.dep))}</title></path>`).join('');
+ svg+=vis.filter(f=>f!==t).map(f=>{const x=X(f.c[0]),y=Y(f.c[1]),w=(f.b[2]-f.b[0])*kx*s;return w>80&&x>30&&x<W-30&&y>16&&y<H-16?`<text class="mlbl" x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle">${esc(dname(f,l.dep))}</text>`:''}).join('');
+ if(t){const x=X(t.c[0]),y=Y(t.c[1]);svg+=showPin?'':`<text class="mlbl t" x="${x.toFixed(0)}" y="${(y+5).toFixed(0)}" text-anchor="middle">${esc(l.dist)}</text>`}
+ if(showPin){const x=X(l.lng),y=Y(l.lat);svg+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx="0" cy="2" rx="9" ry="3.5" fill="oklch(0 0 0/.18)"/><path d="M0 0C-3-9-13-14-13-24a13 13 0 0 1 26 0c0 10-10 15-13 24Z" fill="var(--acc)" stroke="oklch(.99 0 0)" stroke-width="2"/><circle cy="-24" r="4.5" fill="oklch(.99 0 0)"/></g>`;if(t)svg+=`<text class="mlbl t" x="${x.toFixed(0)}" y="${(y+20).toFixed(0)}" text-anchor="middle">${esc(l.dist)}</text>`}
+ const pk=s/111.32,km=[.5,1,2,5,10,20,50,100].find(k=>k*pk>=70)||100,len=km*pk;svg+=`<g transform="translate(14 ${H-16})"><path d="M0 -5V0H${len.toFixed(0)}V-5" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text class="scale" x="${(len+8).toFixed(0)}" y="0">${km<1?km*1000+' m':km+' km'}</text></g>`;
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${svg}</svg>${!showPin&&!pick?'<span class="bdg maptag">Zona aproximada</span>':''}`;
+ el._inv=(px,py)=>[b[3]-(py-oy)/s,b[0]+(px-ox)/(kx*s)];
+ if(pick&&!el._bound){el._bound=1;el.addEventListener('click',e=>{const r=el.getBoundingClientRect(),[la,lo]=el._inv(e.clientX-r.left,e.clientY-r.top);if(!okLat(la)||!okLng(lo))return;S.form.lat=+la.toFixed(5);S.form.lng=+lo.toFixed(5);S.form.gmap='';const gi=document.querySelector('[name=gmap]');if(gi)gi.value='';redrawP('Punto marcado. Toca otro lugar del mapa para moverlo.')})}}
+
+/* ---------- render y rutas ---------- */
+function route(){const h=location.hash.slice(1)||'inicio';if(h.startsWith('a-'))return['anuncio',h.slice(2)];return[V[h]&&h!=='anuncio'?h:'inicio']}
+function render(){const [v,arg]=route();$('#app').innerHTML=V[v](arg);
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',v==='buscar'&&a.dataset.cat===S.f.cat&&(a.dataset.op||'')===(S.f.op||'')));
+ $('#fc').textContent=S.yo.favs.length;cbar();if(v==='anuncio')initGal();if(document.querySelector('[data-form=calc]'))calc();document.querySelectorAll('.map').forEach(el=>mapRO.observe(el));if(v==='cuenta'&&S.tab==='mis')loadStats()}
+function cbar(){const n=S.comp.length;$('#cbar').classList.toggle('hide',!n||route()[0]==='comparar');$('#cbt').textContent=`Comparar ${(n&&GRPN[grp(byId(S.comp[0]))])||''} (${n})`;try{sessionStorage.setItem('llv-cmp',JSON.stringify(S.comp))}catch(e){}}
+function go(h){if(location.hash==='#'+h){render();scrollTo(0,0)}else location.hash=h}
+addEventListener('hashchange',()=>{if(!location.hash.startsWith('#publicar')){S.form=null}render();scrollTo(0,0)});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2600)}
+function refreshResults(){const r=results(S.f);const rb=$('#rbody');if(rb)rb.innerHTML=rbody(r);const sf=document.querySelector('.sheetfoot button');if(sf)sf.textContent=`Ver ${r.length} resultados`}
+function refilters(){const ff=$('#ff');if(!ff)return;const foot=ff.querySelector('.sheetfoot').outerHTML;ff.innerHTML=filtersHTML()+foot;refreshResults();const h1=document.querySelector('.rhead h1');if(h1)h1.innerHTML=`${S.f.cat?CATN[S.f.cat]:'Todos los anuncios'}${S.f.op==='alquiler'?' en alquiler':S.f.op==='venta'?' en venta':''}${S.f.dep?' en '+esc(S.f.dep):''}`}
+
+/* galería */
+function initGal(){const tr=$('#track');if(!tr)return;const n=tr.children.length;const upd=()=>{const i=Math.round(tr.scrollLeft/tr.clientWidth);$('#gc').textContent=`${i+1} / ${n}`;document.querySelectorAll('.thumbs button').forEach((b,j)=>b.classList.toggle('on',j===i))};
+ tr.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});tr.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();gal(e.key==='ArrowRight'?1:-1)}})}
+function gal(d,abs){const tr=$('#track');if(!tr)return;const i=abs!=null?abs:Math.round(tr.scrollLeft/tr.clientWidth)+d;const n=tr.children.length;tr.scrollTo({left:((i+n)%n)*tr.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function calc(){const f=document.querySelector('[data-form=calc]');if(!f)return;const P0=+f.dataset.p,ini=+f.ini.value/100,n=+f.anos.value*12,r=Math.pow(1+(+f.tea.value)/100,1/12)-1;const L=P0*(1-ini);const c=n>0?(r>0?L*r/(1-Math.pow(1+r,-n)):L/n):0;$('#cuota').textContent=money(Math.round(c),f.dataset.m)+' /mes'}
+
+/* ---------- persistencia ---------- */
+let wq=Promise.resolve();const queue=fn=>(wq=wq.then(fn).then(()=>true).catch(e=>{console.error(e);toast(e&&e.code==='quota_exceeded'?'Se llenó el espacio de la base de datos.':'No se pudo guardar. Intenta otra vez.');return false}));
+function saveMine(){const doc={perfil:S.mine.perfil,items:S.mine.items.map(({uid,vend,ej,...r})=>r)};return queue(()=>S.db.doc('anuncios/'+S.uid).set(doc))}
+function saveYo(){const y=JSON.parse(JSON.stringify(S.yo));if(S.db&&S.uid)queue(()=>S.db.doc(`data/users/${S.uid}/yo`).set(y));else try{localStorage.setItem('llv-yo',JSON.stringify(y))}catch(e){}}
+const seen=new Set();
+function track(l,k){if(!S.db||!S.uid||l.ej||l.uid===S.uid||seen.has(k+l.id))return;seen.add(k+l.id);S.db.doc(`stats/${l.id}/${k}/${S.uid}`).set({t:Date.now()}).catch(()=>{})}
+async function loadStats(){if(!S.db||S.statsBusy||Date.now()-(S.statsAt||0)<20000)return;S.statsBusy=true;S.statsAt=Date.now();const st={};try{await Promise.all(S.mine.items.map(async l=>{st[l.id]={};for(const k of['v','c','f']){try{st[l.id][k]=(await S.db.collection(`stats/${l.id}/${k}`).get()).size}catch(e){st[l.id][k]=0}}}));const ch=JSON.stringify(st)!==JSON.stringify(S.stats);S.stats=st;if(ch&&route()[0]==='cuenta'&&S.tab==='mis')$('#pane').innerHTML=P.mis()}finally{S.statsBusy=false}}
+async function resize(file){const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
+
+/* ---------- eventos ---------- */
+const A={};
+const SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/>',MOON='<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+const curTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+function setTheme(t,save){document.documentElement.dataset.theme=t;if(save)try{localStorage.setItem('llv-theme',t)}catch(e){}const d=t==='dark';$('#themei').innerHTML=d?SUN:MOON;$('#themeb').setAttribute('aria-label',d?'Cambiar a modo claro':'Cambiar a modo oscuro');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#14161f':'#ffffff'}
+A.theme=()=>setTheme(curTheme()==='dark'?'light':'dark',true);
+A.pop=b=>{const x=POP[+b.dataset.i];if(!x)return;S.f={cat:'',op:'',orden:'rec',mon:'USD',...x[1]};go('buscar')};
+A.city=b=>{S.f={cat:'',op:'',orden:'rec',mon:'USD',dep:b.dataset.d};go('buscar')};
+A.report=b=>{const f=document.querySelector(`[data-form=report][data-id="${b.dataset.id}"]`);f.hidden=!f.hidden};
+A.nav=b=>{S.f={cat:b.dataset.cat||'',op:b.dataset.op||'',orden:'rec',mon:'USD'};go('buscar')};
+A.htab=b=>{const k=b.dataset.k;Object.assign(S.f,k==='a'?{cat:'auto',op:''}:k==='t'?{cat:'terreno',op:''}:{cat:'inmueble',op:k==='r'?'alquiler':'venta'});document.querySelectorAll('.seg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});const q=document.querySelector('.search [name=q]');if(q)q.placeholder=k==='a'?'Marca o modelo, ej. RAV4':'Tipo o zona, ej. depa con terraza'};
+A.fset=b=>{const k=b.dataset.k,v=b.dataset.v;S.f[k]=v;if(k==='cat'){['op','tipo','marca','amin','amax','kmax','trans','comb','dorm','banos','coch','uso','armin','armax','carr','x4','amob','masc','pisc'].forEach(x=>delete S.f[x]);if(v==='auto')S.f.op=''}refilters()};
+A.fdel=b=>{delete S.f[b.dataset.k];if(b.dataset.k==='dep')delete S.f.dist;refilters()};
+A.freset=()=>{S.f={cat:S.f.cat,op:S.f.op,orden:S.f.orden,mon:'USD'};refilters()};
+A.ffopen=()=>$('#ff').classList.add('open');A.ffclose=()=>$('#ff').classList.remove('open');
+A.fav=b=>{const id=b.dataset.id,i=S.yo.favs.indexOf(id);const on=i<0;on?S.yo.favs.unshift(id):S.yo.favs.splice(i,1);saveYo();const l=byId(id);
+ if(l&&S.db&&S.uid&&!l.ej&&l.uid!==S.uid){const r=S.db.doc(`stats/${id}/f/${S.uid}`);(on?r.set({t:Date.now()}):r.delete()).catch(()=>{})}
+ toast(on?'Guardado en favoritos':'Quitado de favoritos');const [v]=route();if(v==='anuncio'||v==='cuenta')render();else{document.querySelectorAll(`.fav[data-id="${id}"]`).forEach(x=>{x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});$('#fc').textContent=S.yo.favs.length}};
+A.cmp=b=>{const id=b.dataset.id,i=S.comp.indexOf(id);if(b.checked){const f=byId(S.comp[0]),g=grp(byId(id));if(f&&grp(f)!==g){b.checked=false;toast(`Solo se comparan anuncios del mismo tipo. Ya tienes ${GRPN[grp(f)]}: limpia el comparador para comparar ${GRPN[g]}.`);return}if(S.comp.length>=4){b.checked=false;toast('Puedes comparar hasta 4 anuncios');return}if(i<0)S.comp.push(id)}else if(i>=0)S.comp.splice(i,1);cbar()};
+A.cmprm=b=>{S.comp=S.comp.filter(x=>x!==b.dataset.id);render()};A.cmpclear=()=>{S.comp=[];render()};
+A.gal=b=>gal(+b.dataset.d);A.thumb=b=>gal(0,+b.dataset.i);
+A.copy=async()=>{try{await navigator.clipboard.writeText(location.href);toast('Enlace copiado')}catch(e){toast('No se pudo copiar el enlace')}};
+A.tel=b=>{const l=byId(b.dataset.id);b.outerHTML=`<a class="btn" href="tel:${esc(l.vend.tel)}">${ic('phone')}<span class="tnum">${esc(l.vend.tel)}</span></a>`;track(l,'c')};
+A.contact=b=>track(byId(b.dataset.id),'c');
+A.vend=b=>{S.vend=b.dataset.uid;go('vendedor')};
+A.tab=b=>{S.tab=b.dataset.tab;if(route()[0]==='cuenta'){render()}else go('cuenta')};
+A.go=b=>{go(b.dataset.h);const sec=b.dataset.s;if(sec)setTimeout(()=>{const el=document.getElementById(sec);if(el)el.scrollIntoView()},60)};
+A.nuevo=()=>{S.edit=null;S.form=null;go('publicar')};A.cancel=()=>{S.edit=null;S.form=null;go('cuenta')};
+A.editar=b=>{S.edit=b.dataset.id;S.form=null;go('publicar')};
+A.pset=b=>{S.form[b.dataset.k]=b.dataset.v;if(b.dataset.k==='cat'&&b.dataset.v!=='inmueble')S.form.op='venta';keepScroll()};
+A.addfoto=()=>{if(!S.assets){toast('Muy pronto podrás subir fotos desde aquí');return}$('#file').click()};
+A.rmfoto=b=>{S.form.fotos.splice(+b.dataset.i,1);$('#ups').innerHTML=upsHTML();prev()};
+A.estado=b=>{const l=S.mine.items.find(x=>x.id===b.dataset.id);if(!l)return;l.estado=b.dataset.v;if(l.estado==='activo')l.vendido=null;saveMine();render();toast(l.estado==='activo'?'Anuncio activo':'Anuncio pausado')};
+A.vendido=b=>{const f=document.querySelector(`[data-form=sold][data-id="${b.dataset.id}"]`);f.hidden=!f.hidden;if(!f.hidden)f.pf.focus()};
+A.borrar=b=>{if(b.dataset.sure){S.mine.items=S.mine.items.filter(x=>x.id!==b.dataset.id);saveMine();render();toast('Anuncio eliminado')}else{b.dataset.sure=1;b.textContent='¿Seguro? Eliminar';b.classList.add('acc');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Eliminar';b.classList.remove('acc')}},4000)}};
+A.savesearch=()=>{const parts=[S.f.cat?CATN[S.f.cat]:'Todo',S.f.op,S.f.tipo&&TIPOS[S.f.tipo],S.f.marca,S.f.dist||S.f.dep,S.f.pmax&&'hasta '+(S.f.mon==='PEN'?'S/ ':'US$ ')+fmt(S.f.pmax)].filter(Boolean);S.yo.busq.unshift({id:rid(),n:parts.join(' · '),f:{...S.f},t:Date.now()});S.yo.busq=S.yo.busq.slice(0,20);saveYo();toast('Búsqueda guardada en Mi panel')};
+A.runsearch=b=>{const s=S.yo.busq.find(x=>x.id===b.dataset.id);if(s){s.t=Date.now();saveYo();S.f={...s.f};go('buscar')}};
+A.rmsearch=b=>{S.yo.busq=S.yo.busq.filter(x=>x.id!==b.dataset.id);saveYo();render()};
+A.rmlista=b=>{S.yo.listas=S.yo.listas.filter(x=>x.id!==b.dataset.id);saveYo();render()};
+A.outlist=b=>{const x=S.yo.listas.find(x=>x.id===b.dataset.l);if(x){x.ids=x.ids.filter(i=>i!==b.dataset.id);saveYo();render()}};
+function keepScroll(){const y=scrollY;render();scrollTo(0,y)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;const a=A[b.dataset.act];if(!a)return;if(b.dataset.act!=='contact'&&b.dataset.act!=='cmp'&&b.tagName!=='INPUT')e.preventDefault();a(b,e)});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.act==='tolist'){const id=t.dataset.id;let v=t.value;if(v==='__new'){const n='Lista '+(S.yo.listas.length+1);v=rid();S.yo.listas.push({id:v,nombre:n,ids:[]});toast(`Creada la lista «${n}»`)}const x=S.yo.listas.find(x=>x.id===v);if(x&&!x.ids.includes(id)){x.ids.push(id);saveYo();toast(`Agregado a «${x.nombre}»`)}render();return}
+ if(t.classList.contains('lname')){const x=S.yo.listas.find(z=>z.id===t.dataset.l);const n=t.value.trim().slice(0,40);if(x&&n&&n!==x.nombre){x.nombre=n;saveYo();toast('Nombre guardado')}return}
+ if(t.id==='orden'){S.f.orden=t.value;refreshResults();return}
+ if(t.id==='tc'){const v=+t.value;if(v>=1&&v<=20){RATE=v;try{localStorage.setItem('llv-tc',v)}catch(e){}render()}return}
+ if(t.id==='file')upload(t.files);
+ if(t.closest('[data-form=pub]')&&(t.name==='dep'||t.name==='tipo')){S.form[t.name]=t.value;if(t.name==='dep'){S.form.dist='';S.form.lat=S.form.lng=null}keepScroll()}
+ if(t.id==='from')eta(t)});
+let deb;document.addEventListener('input',e=>{const t=e.target,f=t.closest('form');if(!f)return;const k=f.dataset.form;
+ if(k==='f'){const v=t.type==='checkbox'?t.checked:t.value;if(v===''||v===false)delete S.f[t.name];else S.f[t.name]=['pmin','pmax','amin','amax','kmax','dorm','banos','armin','armax'].includes(t.name)?+v:v;
+  if(t.name==='dep'){delete S.f.dist;refilters();return}clearTimeout(deb);deb=setTimeout(refreshResults,120)}
+ if(k==='calc')calc();
+ if(k==='pub'&&/^x_/.test(t.name)){(S.form.x||(S.form.x={}))[t.name.slice(2)]=t.value;return}
+ if(k==='pub'&&/^c_/.test(t.name)){const c=S.form.c||(S.form.c=[]),n=t.name.slice(2),i=c.indexOf(n);if(t.checked&&i<0)c.push(n);if(!t.checked&&i>=0)c.splice(i,1);return}
+ if(k==='pub'&&t.name==='neg'){S.form.neg=t.checked;return}
+ if(k==='pub'&&t.name&&!t.name.startsWith('p')){S.form[t.name]=t.value;prev();if(t.name==='gmap'){const ll=parseLL(t.value);if(ll){S.form.lat=ll[0];S.form.lng=ll[1];redrawP('Punto tomado del enlace.')}else if(t.value.trim())$('#llnote').textContent='No encontramos coordenadas en ese enlace. Ábrelo en el navegador y copia el enlace largo, o toca el mapa.'}if(t.name==='dist'){S.form.lat=S.form.lng=null;redrawP()}}
+ if(k==='pub'&&['precio'].includes(t.name)){S.form.precio=t.value;prev()}});
+const prev=()=>{const p=$('#prev');if(p)p.innerHTML=card(prevItem())};
+document.addEventListener('submit',async e=>{const f=e.target,k=f.dataset.form;e.preventDefault();
+ if(k==='hero'){const fd=new FormData(f);S.f.q=fd.get('q')||'';S.f.dep=fd.get('dep')||'';S.f.mon='USD';if(+fd.get('pmax'))S.f.pmax=+fd.get('pmax');else delete S.f.pmax;if(!S.f.cat)S.f.cat='auto';go('buscar')}
+ if(k==='nlista'){const n=f.n.value.trim();if(!n)return;S.yo.listas.push({id:rid(),nombre:n.slice(0,40),ids:[]});saveYo();render();toast('Lista creada')}
+ if(k==='perfil'){S.mine.perfil={nombre:f.nombre.value.trim().slice(0,60),tel:f.tel.value.trim().slice(0,20),tipo:f.tipo.value};saveMine();toast('Perfil guardado')}
+ if(k==='sold'){const l=S.mine.items.find(x=>x.id===f.dataset.id);if(l){l.estado='vendido';l.vendido={precio:+f.pf.value||l.precio,fecha:Date.now()};saveMine();render();toast('¡Felicitaciones por el trato!')}}
+ if(k==='pub')publish(f);
+ if(k==='report'){const fd=new FormData(f);send('reportes',{aid:f.dataset.id,m:S2(fd.get('m'),60),t:S2(fd.get('t'),500)},'Gracias. Revisaremos el anuncio.').then(ok=>{if(ok)f.hidden=true})}
+ if(k==='contacto'){const fd=new FormData(f);if(!fd.get('n')||!fd.get('r')||!fd.get('t')){toast('Completa nombre, contacto y mensaje');return}send('mensajes',{n:S2(fd.get('n'),60),r:S2(fd.get('r'),80),m:S2(fd.get('m'),60),t:S2(fd.get('t'),1500)},'Mensaje enviado. Te responderemos pronto.').then(ok=>{if(ok)f.reset()})}
+ if(k==='reclamo'){const fd=new FormData(f),o={};['n','doc','e','tel','dom','tipo','det','ped'].forEach(x=>o[x]=S2(fd.get(x),2000));if(!o.n||!o.doc||!o.e||!o.det||!o.ped){toast('Completa los campos marcados con *');return}o.cod='LR-'+new Date().getFullYear()+'-'+rid().slice(0,6).toUpperCase();send('reclamos',o,'Hoja registrada con el código '+o.cod+'.').then(ok=>{if(ok){f.outerHTML=`<p class="warn">Tu hoja de reclamación quedó registrada con el código <b>${esc(o.cod)}</b>. Guárdalo: te responderemos al correo que indicaste dentro del plazo legal.</p>`}})}});
+async function send(col,o,msg){if(!S.db||!S.uid){toast('Muy pronto podrás enviar desde aquí');return false}o.t0=Date.now();const ref=S.db.doc(`${col}/${S.uid}`);const r=await queue(async()=>{const cur=await ref.get();const items=cur.exists&&Array.isArray((cur.data()||{}).items)?[...cur.data().items]:[];items.push(o);await ref.set({items:items.slice(-50)})});if(r)toast(msg);return r}
+async function upload(files){const room=10-S.form.fotos.length;const list=[...files].slice(0,room);if(!list.length)return;const dr=document.querySelector('.drop');if(dr)dr.textContent='Subiendo…';
+ for(const file of list){try{const blob=await resize(file);const r=await S.assets.upload(blob);if(r&&okId(r.id))S.form.fotos.push(r.id)}catch(e){console.error(e);toast('Una foto no se pudo subir')}}
+ $('#ups').innerHTML=upsHTML();prev();$('#file').value=''}
+function publish(f){const d=S.form,g=n=>f[n]?f[n].value.trim():'';const err=[];
+ d.x=cleanX(d.cat,d.x);d.c=(d.c||[]).filter(k=>(XC[d.cat]||[]).some(z=>z[0]===k));d.antes=+g('antes')||0;d.video=g('video');if(d.video&&!/^https:\/\/\S{4,300}$/.test(d.video))err.push('un enlace de video que empiece con https://');d.titulo=g('titulo');d.precio=+g('precio');d.desc=g('desc');d.dep=g('dep');d.dist=g('dist');d.dir=g('dir');d.ubic=g('ubic')||'exacta';if(!isLL(d)){d.lat=null;d.lng=null}delete d.gmap;
+ if(d.cat==='auto'){Object.assign(d,{marca:g('marca'),modelo:g('modelo'),anio:+g('anio'),km:+g('km'),trans:g('trans'),comb:g('comb')});if(!d.marca||!d.modelo)err.push('marca y modelo');if(d.anio<1950||d.anio>new Date().getFullYear()+1)err.push('un año válido');if(f.km.value==='')err.push('el kilometraje')}
+ else{d.area=+g('area');if(!d.area)err.push('el área');if(d.cat==='inmueble')Object.assign(d,{tipo:g('tipo')||d.tipo,dorm:+g('dorm'),banos:+g('banos'),cochera:+g('cochera')});else d.uso=g('uso')}
+ if(d.titulo.length<6)err.push('un título');if(!(d.precio>0))err.push('el precio');
+ if(d.antes&&d.antes<=d.precio)err.push('un precio anterior mayor que el actual');
+ const per={nombre:g('pnombre'),tel:g('ptel').replace(/[^\d+ ]/g,''),tipo:g('ptipo')};if(!per.nombre)err.push('tu nombre');if(per.tel.replace(/\D/g,'').length<9)err.push('un WhatsApp de 9 dígitos');
+ const pe=$('#perr');if(err.length){pe.hidden=false;pe.textContent='Falta completar: '+err.join(', ')+'.';pe.scrollIntoView({block:'center'});return}
+ if(!S.db||!S.uid)return;S.mine.perfil=per;const it={...d};delete it.uid;delete it.vend;delete it.ej;
+ if(S.edit){S.mine.items=S.mine.items.map(x=>x.id===S.edit?{...x,...it}:x)}else{it.id=rid();it.creado=Date.now();it.estado='activo';S.mine.items.unshift(it)}
+ const ed=!!S.edit,id=S.edit||it.id,cl=clean({...S.mine.items.find(x=>x.id===id)},S.uid,per);if(cl)S.pub=[cl,...S.pub.filter(x=>x.id!==id)];saveMine().then(ok=>{if(ok)toast(ed?'Cambios guardados':'¡Tu anuncio está publicado!')});S.edit=null;S.form=null;S.tab='mis';go('a-'+id)}
+
+/* ---------- arranque ---------- */
+$('#tc').value=RATE;{let t=null;try{t=localStorage.getItem('llv-theme')}catch(e){}setTheme(t==='dark'||t==='light'?t:curTheme(),false);if(!t)delete document.documentElement.dataset.theme}
+try{const y=JSON.parse(localStorage.getItem('llv-yo')||'null');if(y)S.yo=Object.assign(S.yo,y)}catch(e){}
+render();
+(async()=>{const c=window.claude;if(!c||!c.use){return}
+ const [db,user,assets]=await Promise.all([c.use('db'),c.use('user'),c.use('assets')].map(p=>p.catch(()=>null)));S.db=db;S.user=user;S.assets=assets;
+ if(user){try{S.uid=await user.id()}catch(e){}try{S.owner=!!(await user.isOwner())}catch(e){}}
+ if(!db){render();return}
+ if(S.uid){try{const y=await db.doc(`data/users/${S.uid}/yo`).get();if(y.exists){const v=y.data()||{};S.yo={favs:Array.isArray(v.favs)?v.favs.filter(x=>typeof x==='string'):[],listas:Array.isArray(v.listas)?v.listas.filter(x=>x&&x.id).map(x=>({id:String(x.id),nombre:S2(x.nombre,40),ids:Array.isArray(x.ids)?x.ids.map(String):[]})):[],busq:Array.isArray(v.busq)?v.busq.filter(x=>x&&x.f):[]}}else if(S.yo.favs.length||S.yo.listas.length)saveYo()}catch(e){}}
+ const to=setTimeout(()=>toast('Los anuncios publicados tardan en cargar…'),10000);
+ db.collection('anuncios').onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(to);const pub=[];
+  snap.docs.forEach(d=>{const v=d.data()||{};const items=Array.isArray(v.items)?v.items:[];const cl=items.map(it=>clean(it,d.id,v.perfil)).filter(Boolean);pub.push(...cl);
+   if(d.id===S.uid&&!snap.metadata.hasPendingWrites){S.mine={perfil:v.perfil&&typeof v.perfil==='object'?{nombre:S2(v.perfil.nombre,60),tel:S2(v.perfil.tel,20),tipo:S2(v.perfil.tipo,30)}:{},items:cl.map(x=>{const{uid,vend,...r}=x;return r})}}});
+  S.pub=pub;const [v]=route();if(v==='publicar')return;if(v==='buscar'){refreshResults();return}if(v==='cuenta'&&S.tab==='perfil')return;render()},e=>{clearTimeout(to);console.error(e)});
+ render()})();
+}
+</script>
+</body>
+</html>
